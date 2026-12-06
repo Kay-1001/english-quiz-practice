@@ -85,6 +85,7 @@ button:disabled {cursor:default}
 #quiz-cover h2{margin:0 0 .35rem;color:#173554}
 #quiz-cover p{max-width:36em;margin:.35rem 0 .9rem;line-height:1.6;color:#334f6c}
 #quiz-cover button{width:min(100%,17rem);min-height:48px;font-weight:800}
+#quiz-cover button:not([hidden])+button:not([hidden]){margin-top:.3rem}
 .quiz-copyright{padding:1.25rem .25rem .8rem;text-align:center;color:#4d6078;font-size:.85rem}
 #quiz-cover[hidden],#practice[hidden]{display:none}
  .quiz-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
@@ -142,7 +143,7 @@ button:disabled {cursor:default}
 </head>
 <body>
 <main id="quiz-shell">
-  <header><div class="quiz-heading"><h1>英語演習２｜TEST 2 語句練習</h1><button type="button" id="back-cover" class="plain" hidden>← 表紙へ</button></div>
+  <header><div class="quiz-heading"><h1>英語演習２｜TEST 2 語句練習</h1><button type="button" id="back-cover" class="plain" hidden>← 最初に戻る</button></div>
   <p>問題と選択肢は毎回自動で並び替わります。範囲を選んで繰り返し練習できます。</p></header>
   <section class="card" id="quiz-settings" aria-label="練習範囲">
     <select id="course" aria-label="授業" hidden></select>
@@ -166,6 +167,8 @@ button:disabled {cursor:default}
     <p>範囲を選んで「練習を始める」を押してください。自動読み上げがオンなら、最初の英語から読み上げます。</p>
     <button type="button" id="cover-start">練習を始める</button>
     <button type="button" id="cover-restart" class="plain" hidden>最初からやり直す</button>
+    <button type="button" id="cover-review" class="plain">間違った問題をやり直す</button>
+    <p id="cover-review-status" role="status" hidden></p>
   </section>
   <section class="card" id="practice" aria-label="練習" hidden>
     <div class="bar"><span id="mode"></span><span id="progress"></span></div>
@@ -211,7 +214,6 @@ button:disabled {cursor:default}
       <button type="button" id="next" hidden>次へ</button>
       <button type="button" id="retry" hidden>間違えた問題だけ復習</button>
       <button type="button" id="more" hidden>次のセットへ</button>
-      <button type="button" id="restart" class="plain" hidden>最初に戻る</button>
     </div>
   </section>
   <noscript><p>練習を始めるにはブラウザの JavaScript を有効にしてください。</p></noscript>
@@ -229,7 +231,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
   const $ = id => document.getElementById(id);
   const courseSelect = $('course'), unitSelect = $('unit'), practice = $('practice');
   const choices = $('choices'), feedback = $('feedback'), direction = $('direction');
-  const reveal = $('reveal'), next = $('next'), more = $('more'), retry = $('retry'), restart = $('restart');
+  const reveal = $('reveal'), next = $('next'), more = $('more'), retry = $('retry');
   const pronunciation = $('pronunciation'), audioStatus = $('audio-status');
   const synth = window.speechSynthesis;
   const accentNames = {'en-GB':'イギリス英語（UK）','en-US':'アメリカ英語（US）'};
@@ -479,15 +481,37 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
   const saveKey=()=>saveRoot+(unit?.id||'all')+':'+direction.value;
   function readSave(k){try{return JSON.parse(window.localStorage.getItem(k)||'null');}catch{return null;}}
   function writeSave(k,v){try{window.localStorage.setItem(k,JSON.stringify(v));}catch{return false;}return true;}
+  const reviewKey=()=>saveKey()+':review';
+  const mistakeKey=()=>saveRoot+'mistakes:'+direction.value;
+  let mistakeIds=new Set();
+  function loadMistakes() {
+    const saved=readSave(mistakeKey());
+    const valid=new Set(course.items.map(x=>x.key));
+    if(Array.isArray(saved)) mistakeIds=new Set(saved.filter(k=>valid.has(k)));
+    else {
+      const oldScopes=['all',...course.units.map(u=>u.id)];
+      mistakeIds=new Set(oldScopes.flatMap(id=>{
+        const old=readSave(saveRoot+id+':'+direction.value);
+        return Array.isArray(old?.misses)?old.misses.filter(k=>valid.has(k)):[];
+      }));
+      writeSave(mistakeKey(),[...mistakeIds]);
+    }
+  }
+  function recordMistake(item, isCorrect) {
+    if(isCorrect) mistakeIds.delete(item.key);
+    else mistakeIds.add(item.key);
+    writeSave(mistakeKey(),[...mistakeIds]);
+  }
   function saveProgress(note=false) {
     if(!deck.length)return;
     const itemKeys=xs=>xs.map(x=>x.key);
-    const ok=writeSave(saveKey(),{deck:itemKeys(deck),remaining:itemKeys(remaining),misses:itemKeys(misses),i,correct,quizCount,answered,round,reviewing,currentOptions,lastPick});
+    const ok=writeSave(reviewing?reviewKey():saveKey(),{deck:itemKeys(deck),remaining:itemKeys(remaining),misses:itemKeys(misses),i,correct,quizCount,answered,round,reviewing,currentOptions,lastPick});
     writeSave(saveRoot+'selection',{unit:Number(unitSelect.value),direction:direction.value});
     if(note || !ok) $('save-note').textContent=ok?'保存した続きから再開しました。':'このブラウザでは進み具合を保存できません。';
   }
-  function restoreProgress() {
-    const data=readSave(saveKey());
+  function restoreProgress(fromReview=false) {
+    const data=readSave(fromReview?reviewKey():saveKey());
+    if(fromReview && (!data?.reviewing || (data.i===data.deck?.length && !data.remaining?.length)))return false;
     if(!data || !Number.isInteger(data.i)||!Array.isArray(data.deck)||!data.deck.length||data.deck.length>ROUND_SIZE||data.i<0||data.i>data.deck.length)return false;
     const pool=new Map(scope.map(x=>[x.key,x]));
     const resolve=ids=>Array.isArray(ids)&&ids.every(id=>pool.has(id))?ids.map(id=>pool.get(id)):null;
@@ -507,6 +531,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     const started=deck.length>0 && (i>0 || answered || round>1 || reviewing);
     $('cover-start').textContent=started?'続きから始める':'練習を始める';
     $('cover-restart').hidden=!started;
+    $('cover-review-status').hidden=true;
   }
   function chooseCourse(restoreSelection=false) {
     course = courses[Number(courseSelect.value)];
@@ -526,6 +551,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     scope = unit?.items ?? course?.items ?? [];
     activeMode = unit?.mode || course?.mode || 'quiz';
     $('save-note').textContent='練習の続きは、この端末の同じブラウザに残ります。';
+    loadMistakes();
     if(!restoreProgress())begin(false);
     updateCoverButtons();
   }
@@ -580,7 +606,6 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     next.hidden=true;
     more.hidden=true;
     retry.hidden=true;
-    restart.hidden=true;
     const word=$('word');
     const done=i===deck.length;
     $('mode').textContent = activeMode==='flashcard' ? '単語帳' : '意味を選ぶ';
@@ -594,7 +619,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
       $('instruction').textContent = score + (remaining.length ? ` この範囲に、まだ出ていない問題が${remaining.length}項目あります。` : ' この範囲を一通り練習しました。');
       retry.hidden=!misses.length;
       more.hidden=!remaining.length;
-      restart.hidden=false;
+      more.textContent=reviewing?'次の復習セットへ':'次のセットへ';
     } else {
       const item=deck[i];
       const reversed = isReverse();
@@ -634,6 +659,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
             quizCount++;
             if(isCorrect) correct++;
             else misses.push(item);
+            recordMistake(item,isCorrect);
             for (const b of choices.querySelectorAll('button')) {
               b.disabled=true;
               if(b.textContent===answer) b.classList.add('correct');
@@ -669,7 +695,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     waitingForVoice=false;
     if(!done && !answered) attemptAuto();
   }
-  $('cover-start').addEventListener('click',()=>{
+  function enterPractice() {
     if(enteredQuiz || !deck.length) return;
     enteredQuiz=true;
     $('quiz-shell').dataset.view='practice';
@@ -679,6 +705,22 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     showPractice();
     $('word').focus();
     if(i<deck.length && !answered) attemptAuto();
+  }
+  $('cover-start').addEventListener('click',enterPractice);
+  $('cover-review').addEventListener('click',()=>{
+    if(enteredQuiz) return;
+    const pending=scope.filter(item=>mistakeIds.has(item.key));
+    const status=$('cover-review-status');
+    if(!pending.length) {
+      status.textContent='この範囲・出題の向きには、やり直す問題がありません。';
+      status.hidden=false;
+      return;
+    }
+    if(!restoreProgress(true)) {
+      remaining=shuffle(pending);
+      loadRound(remaining.splice(0,ROUND_SIZE),true,false);
+    }
+    enterPractice();
   });
   $('back-cover').addEventListener('click',()=>{
     if(!enteredQuiz) return;
@@ -690,6 +732,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     $('quiz-cover').hidden=false;
     $('quiz-settings').hidden=false;
     $('back-cover').hidden=true;
+    if(reviewing && (!restoreProgress() || reviewing)) begin(false);
     updateCoverButtons();
     $('unit').focus();
   });
@@ -701,9 +744,17 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     $('cover-start').focus();
   });
   next.addEventListener('click',()=>{ if(!answered) return; i++;render(true); });
-  retry.addEventListener('click',()=>{ if(misses.length) loadRound(misses,true,true); });
-  more.addEventListener('click',()=>{ if(remaining.length) nextRound(); });
-  restart.addEventListener('click',()=>{ begin(false);courseSelect.focus(); });
+  retry.addEventListener('click',()=>{
+    if(!misses.length)return;
+    const pending=shuffle([...new Map([...misses,...(reviewing?remaining:[])].map(x=>[x.key,x])).values()]);
+    remaining=pending;
+    loadRound(remaining.splice(0,ROUND_SIZE),true,true);
+  });
+  more.addEventListener('click',()=>{
+    if(!remaining.length)return;
+    if(reviewing)loadRound(remaining.splice(0,ROUND_SIZE),true,true);
+    else nextRound();
+  });
   courseSelect.addEventListener('change',chooseCourse);
   unitSelect.addEventListener('change',chooseUnit);
   direction.addEventListener('change',chooseUnit);
