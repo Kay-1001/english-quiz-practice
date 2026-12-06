@@ -416,32 +416,54 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     }
     return list;
   }
-  function options(item, reversed) {
+  const choiceShapeExtras={"noun":["広告・広報の費用","定期券・回数券の販売","売上・経費の記録","棚板／仕切り板","机／作業台","椅子／腰掛け","食器棚／収納棚","受付票／申込票","砂利／敷石／砂","苗木／球根／肥料","植木鉢／支柱／じょうろ","申込・登録手続／解除・退会手続","受付票・入場券／領収書・控え","搬入・納品手続／回収・返品手続","文具・用紙・印刷物","机・椅子・照明器具","倉庫・工場・事務所"],"verb":["切り取る・切り離す・取り除く","取り寄せる・取りまとめる・受け渡す","書き込む・書き写す・署名する","受け取る／受け渡す","発注する／注文を取り消す","設置する／取り外す","洗う／洗浄中・洗うこと／洗った","運ぶ／運搬中・運ぶこと／運んだ","選ぶ／選択中・選ぶこと／選んだ"],"adjective":["透明な／不透明な","軽い／重い","新品の／中古の","公式の・正式な","低価格の・手ごろな","一時的な・短期間の","頻繁な／まれな〈頻度〉","最初の／最後の〈順番〉","屋内用の／屋外用の〈用途〉"],"adverb":["慎重に／静かに・音を立てずに","ゆっくりと／急に・突然","まれに／頻繁に・しばしば","すぐに／後で","外で／中で","昨日／今日","以前は／今は／これからは","右へ／左へ／まっすぐに","静かに／ゆっくりと／慎重に"],"preposition":["〜の前に・〜より前に","〜の奥に・〜の向こうに","〜の下に・〜の真下に","〜の中に／〜の外に","〜より前に／〜より後に","〜の上方に／〜の下方に","〜の裏に／〜より下に／〜の中に／〜の外に","〜に沿って／〜より前に／〜の向こうに／〜を除いて","〜より上に／〜の奥に／〜の間を通って／〜までに"],"conjunction":["〜だけれども・〜なのに","〜したらすぐ・〜するやいなや","〜しない限り・〜でないかぎり"],"determiner":["すべての／一部の","両方の／片方の","各〜／ほかの","全体の・すべての","どの〜もない・一つもない","各〜・それぞれの","片方の／大半の／全体の","各〜／多数の〜／わずかな〜","半分の／残りの／別の"],"noun+verb":["許可・認可／許可する","記録・記録簿／記録する","同意・承諾／同意する"],"adverb+adjective":["早く・早期の","遅く・遅い","まっすぐに・まっすぐな"],"preposition+conjunction":["〜の前に・〜する前に","〜の後に・〜してから","〜まで・〜するまで"],"preposition+adverb":["〜の上に／慎重に・注意深く","〜の外に／しばしば・頻繁に","〜より下に／突然・急に"],"adjective+noun+verb":["清潔な／清掃・掃除する","安全な／安全性・安全を確保する","広い／広さ・広げる"],"adjective+adjective+verb":["広い／最も広い／広がる・広げる","深い／最も深い／深まる・深める","狭い／最も狭い／狭まる・狭める"]};
+  const nearbyFurniture = ['椅子／腰掛け','机／作業台','衣装だんす／ワードローブ','食器棚／カップボード'];
+  const choiceForm = s => s.trim().toLocaleLowerCase();
+  const choiceParts = s => s.split(/[/／・]/u).map(choiceForm);
+  function choiceShape(s) {
+    return s.split(/[/／]/u).map(part =>
+      (part.match(/・/gu)||[]).length+':'+(part.match(/〈[^〉]*〉|（[^）]*）|\([^)]*\)/gu)||[]).length
+    ).join('/');
+  }
+  function slashStyle(candidate, answer) {
+    const separators=answer.match(/\s*[/／]\s*/gu)||[];
+    let i=0;
+    return candidate.replace(/\s*[/／]\s*/gu, separator=>separators[i++]??separator);
+  }
+  function choicesFor(item, reversed) {
     const key = reversed ? 'word' : 'meaning';
     const given = reversed ? 'meaning' : 'word';
-    const byForm = x => x.trim().toLocaleLowerCase();
-    const alternateCorrect = new Set((course?.items ?? [])
-      .filter(x=>byForm(x[given])===byForm(item[given])).map(x=>byForm(x[key])));
-    const uniqueWrong = vals => {
-      const seen = new Set(alternateCorrect);
-      return vals.filter(value=>{
-        const normalized = byForm(value);
-        if(seen.has(normalized)) return false;
-        seen.add(normalized);
-        return true;
-      });
-    };
-    const samePos = x=>x.pos===item.pos && byForm(x[given])!==byForm(item[given]);
-    const isPhrase = x=>/[ -]/.test(x.word);
-    const naturalMatch=scope.filter(x=>samePos(x)&&isPhrase(x)===isPhrase(item));
-    const preferred=uniqueWrong(naturalMatch.map(x=>x[key]));
-    const courseRows=(course?.items ?? []).filter(samePos);
-    const sameStructure=uniqueWrong(courseRows.filter(x=>isPhrase(x)===isPhrase(item)).map(x=>x[key]));
-    const reserve=uniqueWrong(courseRows.map(x=>x[key]));
-    const fallback=(posExtras[item.pos]??[]).filter(x=>byForm(x[reversed?1:0])!==byForm(item[given])).map(x=>x[reversed?0:1]);
-    const pool = uniqueWrong([...shuffle(preferred),...shuffle(sameStructure),...shuffle(reserve),...shuffle(fallback)]);
-    return shuffle([item[key],...pool.slice(0,3)]);
+    const all=course?.items ?? [];
+    const sameQuestion=x=>choiceForm(x[given])===choiceForm(item[given]);
+    const excluded = new Set(all.filter(sameQuestion).flatMap(x=>choiceParts(x[key])));
+    for(const part of choiceParts(item[key])) excluded.add(part);
+    const target=choiceShape(item[key]);
+    const eligible=s=>choiceShape(s)===target && choiceParts(s).every(part=>!excluded.has(part));
+    const samePos=x=>x.pos===item.pos && !sameQuestion(x);
+    const isPhrase=x=>/[\s-]/u.test(x.word);
+    const fits=x=>isPhrase(x)===isPhrase(item);
+    const supplied=(posExtras[item.pos]??[]).filter(x=>choiceForm(x[reversed?1:0])!==choiceForm(item[given])).map(x=>x[reversed?0:1]);
+    const added=reversed ? [] : choiceShapeExtras[item.pos]??[];
+    const matching=rows=>rows.filter(samePos).map(x=>x[key]).filter(eligible);
+    const tier=[
+      !reversed && choiceForm(item.word) === 'bookshelf / bookcase' ? shuffle(nearbyFurniture.filter(eligible)) : [],
+      shuffle(matching(scope.filter(fits))),
+      shuffle(matching(all.filter(fits))),
+      shuffle(matching(all)),
+      shuffle([...supplied,...added].filter(eligible))
+    ];
+    const used=new Set();
+    return tier.flat().map(s=>slashStyle(s,item[key])).filter(s=>{
+      const f=choiceForm(s);
+      if(used.has(f))return false;
+      used.add(f);return true;
+    });
   }
+  function options(item, reversed) {
+    const key = reversed ? 'word' : 'meaning';
+    return shuffle([item[key],...choicesFor(item,reversed).slice(0,3)]);
+  }
+
   const saveRoot='practice-progress:v2:'+(courses[0]?.id||'course')+':';
   const saveKey=()=>saveRoot+(unit?.id||'all')+':'+direction.value;
   function readSave(k){try{return JSON.parse(window.localStorage.getItem(k)||'null');}catch{return null;}}
@@ -562,7 +584,9 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
       const answer = reversed ? item.word : item.meaning;
       word.lang=reversed ? 'ja' : 'en';
       word.textContent=reversed ? item.meaning : item.word;
-      const opts = restoring && currentOptions.length ? currentOptions : activeMode==='flashcard' ? [] : options(item,reversed);
+      const reuseOptions = restoring && currentOptions.length===4 &&
+        (answered || (currentOptions.includes(answer) && currentOptions.every(s=>choiceShape(s)===choiceShape(answer))));
+      const opts = activeMode==='flashcard' ? [] : reuseOptions ? currentOptions : options(item,reversed);
       currentOptions=opts;
       next.textContent = i===deck.length-1 ? '結果を見る' : '次へ';
       if (opts.length<2) {
