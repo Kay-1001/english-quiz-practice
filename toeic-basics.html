@@ -81,15 +81,70 @@ button:disabled {cursor:default}
 #buddy-progress::-webkit-progress-value{background:linear-gradient(90deg,#35a984,#739fee);border-radius:12px}
 #buddy-score{font-size:.72rem;line-height:1.1;color:#344865;white-space:nowrap}
 #save-note{margin:.3rem 0 .5rem;color:#49617b;font-size:.77rem}
+#quiz-cover{border-color:#c9dcea;background:linear-gradient(125deg,#eff8ff,#fff);padding:clamp(1rem,4vw,1.6rem)}
+#quiz-cover h2{margin:0 0 .35rem;color:#173554}
+#quiz-cover p{max-width:36em;margin:.35rem 0 .9rem;line-height:1.6;color:#334f6c}
+#quiz-cover button{width:min(100%,17rem);min-height:48px;font-weight:800}
+.quiz-copyright{padding:1.25rem .25rem .8rem;text-align:center;color:#4d6078;font-size:.85rem}
+#quiz-cover[hidden],#practice[hidden]{display:none}
+ .quiz-heading{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+ #quiz-shell[data-view="practice"] header p{display:none}
+ #quiz-shell[data-view="practice"] header{margin:0 0 .6rem}
+ #back-cover{flex:none;min-height:40px;padding:.3rem .55rem}
+ @media(max-width:600px) {
+   body{line-height:1.27}
+   main{padding:max(8px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+   h1{font-size:clamp(1rem,4.5vw,1.22rem);line-height:1.2}
+   header p{margin:.3rem 0 .55rem;font-size:.8rem}
+   .card,#quiz-cover{padding:.55rem .63rem;margin-bottom:.35rem;border-radius:.75rem}
+   #quiz-settings select{min-height:42px;margin:.14rem 0 .35rem;padding:.3rem .5rem}
+   #quiz-settings label{font-size:.86rem}
+   #status,#save-note{margin:.24rem 0;font-size:.73rem}
+   .sound-settings{margin:.2rem 0 0;padding:.25rem .4rem;column-gap:.6rem;row-gap:.2rem}
+   #quiz-cover h2{font-size:1.08rem}
+   #quiz-cover p{margin:.15rem 0 .5rem;line-height:1.35;font-size:.83rem}
+   #quiz-cover button{width:100%;min-height:44px}
+   #quiz-shell[data-view="practice"] header{margin-bottom:.28rem}
+   #back-cover{min-height:40px;font-size:.78rem}
+   .bar{font-size:.78rem;gap:.15rem}
+   #study-buddy{margin:.25rem 0;padding:.11rem .38rem;min-height:auto}
+   #buddy-art{flex-basis:33px;height:31px}
+   #buddy-art svg{width:33px;height:31px}
+   #word{font-size:clamp(1.12rem,5.4vw,1.45rem);line-height:1.2;margin:.3rem 0 .22rem}
+   #instruction{font-size:.82rem;margin:.2rem 0 .32rem}
+   #choices{gap:.22rem}
+   #choices button{min-height:44px;padding:.32rem .5rem;line-height:1.23;font-size:.94rem}
+   .audio-actions{gap:.25rem}
+   .audio-actions button{min-height:44px;padding:.2rem .6rem;font-size:.85rem}
+   #audio-caption{display:none}
+   #audio-status{font-size:.73rem;margin:.12rem 0}
+   #audio-status:empty{margin:0}
+   #result-icon{font-size:1.05rem;vertical-align:middle;margin-right:.18rem}
+   #feedback{display:inline;font-size:.8rem;margin:0;vertical-align:middle}
+   .actions{margin-top:.3rem;gap:.3rem}
+   .actions button{min-height:44px;padding:.26rem .56rem;font-size:.84rem}
+   #next,#reveal{flex:1 1 100%}
+   #perfect{margin:.2rem 0}
+   #perfect .banzai-dog{width:clamp(4.7rem,25vw,7rem)}
+   #perfect strong{font-size:clamp(2.2rem,11vw,3.1rem)}
+   .quiz-copyright{padding:.2rem .25rem .3rem;font-size:.71rem}
+ }
+ @media(max-width:600px) and (max-height:550px) {
+   main{padding-top:4px}
+   header p,#quiz-settings #save-note{display:none}
+   .card,#quiz-cover{padding:.35rem .5rem}
+   #study-buddy{margin:.16rem 0}
+   #instruction{margin:.14rem 0 .22rem}
+ }
 </style>
 
 
 </head>
 <body>
-<main>
-  <header><h1>TOEIC基礎｜年末の語彙・表現練習</h1>
+<main id="quiz-shell">
+  <header><div class="quiz-heading"><h1>TOEIC基礎｜年末の語彙・表現練習</h1><button type="button" id="back-cover" class="plain" hidden>設定</button></div>
   <p>問題と選択肢は毎回自動で並び替わります。範囲を選んで繰り返し練習できます。</p></header>
-  <section class="card" aria-label="練習範囲">
+  <section class="card" id="quiz-settings" aria-label="練習範囲">
     <select id="course" aria-label="授業" hidden></select>
     <label for="unit">範囲</label>
     <select id="unit"></select>
@@ -106,6 +161,11 @@ button:disabled {cursor:default}
       <label><input id="effect-audio" type="checkbox" checked> 効果音</label>
     </fieldset>
   </section>
+  <section class="card" id="quiz-cover" aria-labelledby="cover-title">
+    <h2 id="cover-title">練習を始めよう</h2>
+    <p>範囲と出題の向きを選んで「練習を始める」を押してください。日本語→英語では、答えたあとに英語を読み上げます。</p>
+    <button type="button" id="cover-start">練習を始める</button>
+  </section>
   <section class="card" id="practice" aria-label="練習" hidden>
     <div class="bar"><span id="mode"></span><span id="progress"></span></div>
     <aside id="study-buddy" aria-label="相棒の成長">
@@ -118,8 +178,8 @@ button:disabled {cursor:default}
     <h2 id="word" lang="en" tabindex="-1"></h2>
     <div id="pronunciation" hidden aria-label="発音を聞く">
       <div class="audio-actions">
-        <button type="button" id="speak-gb" class="plain">🔊 イギリス英語（UK）</button>
-        <button type="button" id="speak-us" class="plain">🔊 アメリカ英語（US）</button>
+        <button type="button" id="speak-gb" class="plain" aria-label="イギリス英語（UK）の発音">🔊 UK</button>
+        <button type="button" id="speak-us" class="plain" aria-label="アメリカ英語（US）の発音">🔊 US</button>
       </div>
       
       <p id="audio-caption">自動読み上げ：US。UKボタンで切り替えられます。</p>
@@ -154,6 +214,7 @@ button:disabled {cursor:default}
     </div>
   </section>
   <noscript><p>練習を始めるにはブラウザの JavaScript を有効にしてください。</p></noscript>
+  <footer class="quiz-copyright">©Kaoruko Takechi 2026</footer>
 </main>
 <script>
 window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・表現練習","mode":"quiz","units":[{"id":"unit-1","title":"Unit 1 Daily Life","items":[{"word":"make coffee","meaning":"コーヒーを淹れる","pos":"verb"},{"word":"make progress","meaning":"進歩する / 進展する","pos":"verb"},{"word":"make the difference","meaning":"決定的な違いを生む","pos":"verb"},{"word":"watch television","meaning":"テレビを見る","pos":"verb"},{"word":"watch changes","meaning":"変化を観察する","pos":"verb"},{"word":"watch for","meaning":"～を警戒する","pos":"verb"},{"word":"read a book","meaning":"本を読む","pos":"verb"},{"word":"read codes","meaning":"コードを読み取る","pos":"verb"},{"word":"read sentiment","meaning":"感情を読み取る","pos":"verb"},{"word":"relax on a sofa","meaning":"ソファーでくつろぐ","pos":"verb"},{"word":"relax muscles","meaning":"筋肉を緩める","pos":"verb"},{"word":"relax regulations","meaning":"規制を緩和する","pos":"verb"},{"word":"take a shower","meaning":"シャワーを浴びる","pos":"verb"},{"word":"take action","meaning":"行動を起こす","pos":"verb"},{"word":"take time","meaning":"時間がかかる","pos":"verb"},{"word":"pour a drink","meaning":"飲み物を注ぐ","pos":"verb"},{"word":"pour down","meaning":"激しく降る","pos":"verb"},{"word":"pour millions","meaning":"大金を投入する","pos":"verb"},{"word":"water some plants","meaning":"植物に水をやる","pos":"verb"},{"word":"eyes water","meaning":"目が涙ぐむ","pos":"verb"},{"word":"water down","meaning":"薄める / 弱める","pos":"verb"},{"word":"pick flowers","meaning":"花を摘む","pos":"verb"},{"word":"pick candidates","meaning":"候補者を選ぶ","pos":"verb"},{"word":"pick apart","meaning":"詳細に分析する","pos":"verb"},{"word":"send someone","meaning":"誰かを派遣する","pos":"verb"},{"word":"send packets","meaning":"パケットを送信する","pos":"verb"},{"word":"send signals","meaning":"信号を送る","pos":"verb"},{"word":"register before","meaning":"事前に登録する","pos":"verb"},{"word":"register fluctuations","meaning":"変動を記録する","pos":"verb"},{"word":"register concerns","meaning":"懸念を表明する","pos":"verb"},{"word":"recommend products","meaning":"製品を推奨する","pos":"verb"},{"word":"recommend software","meaning":"ソフトウェアを推薦する","pos":"verb"},{"word":"recommend expansion","meaning":"拡張を提言する","pos":"verb"},{"word":"prevent sickness","meaning":"病気を予防する","pos":"verb"},{"word":"prevent breaches","meaning":"侵害を防ぐ","pos":"verb"},{"word":"prevent complications","meaning":"合併症を予防する","pos":"verb"}]},{"id":"unit-2","title":"Unit 2 Travel","items":[{"word":"check in","meaning":"チェックインする","pos":"verb"},{"word":"check equipment","meaning":"機器を点検する","pos":"verb"},{"word":"check signs","meaning":"サインをチェックする","pos":"verb"},{"word":"attend a meeting","meaning":"会議に出席する","pos":"verb"},{"word":"attend training","meaning":"研修に参加する","pos":"verb"},{"word":"attend meetings","meaning":"会議に出席する","pos":"verb"},{"word":"serve beverages","meaning":"飲み物を提供する","pos":"verb"},{"word":"serve aces","meaning":"サーブエースを決める","pos":"verb"},{"word":"serve purposes","meaning":"目的を果たす","pos":"verb"},{"word":"shorten the travel time","meaning":"移動時間を短縮する","pos":"verb"},{"word":"shorten cycles","meaning":"サイクルを短縮する","pos":"verb"},{"word":"shorten time","meaning":"時間を短縮する","pos":"verb"},{"word":"simplify check in","meaning":"チェックインを簡素化する","pos":"verb"},{"word":"simplify entry","meaning":"入力を簡素化する","pos":"verb"},{"word":"simplify methods","meaning":"方法を簡素化する","pos":"verb"},{"word":"install more terminals","meaning":"ターミナルを設置する","pos":"verb"},{"word":"install boards","meaning":"ボードを設置する","pos":"verb"},{"word":"install updates","meaning":"アップデートをインストールする","pos":"verb"},{"word":"activate your sense of adventure","meaning":"冒険心を活性化する","pos":"verb"},{"word":"activate systems","meaning":"システムを起動する","pos":"verb"},{"word":"activate accounts","meaning":"アカウントを有効化する","pos":"verb"}]},{"id":"unit-3","title":"Unit 3 Eating Out","items":[{"word":"share a meal","meaning":"食事を一緒に食べる","pos":"verb"},{"word":"share resources","meaning":"資源を共有する","pos":"verb"},{"word":"share belongings","meaning":"所持品を共有する","pos":"verb"},{"word":"hold their plates","meaning":"皿を持つ","pos":"verb"},{"word":"hold artifacts","meaning":"工芸品を保管する","pos":"verb"},{"word":"hold true","meaning":"真実である / 当てはまる","pos":"verb"},{"word":"set the table","meaning":"テーブルセッティングをする","pos":"verb"},{"word":"set standards","meaning":"基準を設定する","pos":"verb"},{"word":"set goals","meaning":"目標を設定する","pos":"verb"},{"word":"eat with chopsticks","meaning":"箸を使って食べる","pos":"verb"},{"word":"eat through","meaning":"～を食い荒らす","pos":"verb"},{"word":"eat into","meaning":"～を侵食する","pos":"verb"},{"word":"taste the food","meaning":"食べ物を味見する","pos":"verb"},{"word":"taste vintages","meaning":"ワインを試飲する","pos":"verb"},{"word":"taste convenience","meaning":"利便性を好む","pos":"verb"},{"word":"measure ingredients","meaning":"材料を計る","pos":"verb"},{"word":"measure performance","meaning":"パフォーマンスを測定する","pos":"verb"},{"word":"assess outcomes","meaning":"成果を評価する","pos":"verb"},{"word":"wear aprons","meaning":"エプロンを着る","pos":"verb"},{"word":"wear gear","meaning":"ギアを身に着ける","pos":"verb"},{"word":"wear out","meaning":"すり減る / 摩耗する","pos":"verb"},{"word":"cut vegetables","meaning":"野菜を切る","pos":"verb"},{"word":"cut expenses","meaning":"経費を削減する","pos":"verb"},{"word":"cut through","meaning":"～を突き抜ける","pos":"verb"},{"word":"cancel the lunch reservation","meaning":"ランチの予約をキャンセルする","pos":"verb"},{"word":"cancel bookings","meaning":"予約を取り消す","pos":"verb"},{"word":"cancel flights","meaning":"フライトをキャンセルする","pos":"verb"},{"word":"move to a new location","meaning":"新しい場所に移転する","pos":"verb"},{"word":"move to larger homes","meaning":"より大きな家に引っ越す","pos":"verb"},{"word":"move operations","meaning":"事業を移転する","pos":"verb"},{"word":"discuss the timeline","meaning":"タイムラインについて話し合う","pos":"verb"},{"word":"discuss terms","meaning":"条件を協議する","pos":"verb"},{"word":"discuss allocations","meaning":"配分を議論する","pos":"verb"},{"word":"take online reservations","meaning":"オンライン予約を受け付ける","pos":"verb"},{"word":"take bookings","meaning":"予約を受ける","pos":"verb"},{"word":"take phone reservations","meaning":"電話予約を受ける","pos":"verb"}]},{"id":"unit-4","title":"Unit 4 Shopping","items":[{"word":"try on clothes","meaning":"服を試着する","pos":"verb"},{"word":"try on outfits","meaning":"衣装を試着する","pos":"verb"},{"word":"try on equipment","meaning":"装備を試す","pos":"verb"},{"word":"check out a garment","meaning":"衣服をチェックする","pos":"verb"},{"word":"check out areas","meaning":"エリアを確認する","pos":"verb"},{"word":"check out customers","meaning":"客の会計をする","pos":"verb"},{"word":"hang up a shirt","meaning":"シャツを掛ける","pos":"verb"},{"word":"hang up coats","meaning":"コートを掛ける","pos":"verb"},{"word":"hang up work","meaning":"作品を掲示する","pos":"verb"},{"word":"carry their purchases","meaning":"購入品を運ぶ","pos":"verb"},{"word":"carry equipment","meaning":"機材を運ぶ","pos":"verb"},{"word":"carry packages","meaning":"荷物を配達する","pos":"verb"},{"word":"shop for clothes","meaning":"服を買い物する","pos":"verb"},{"word":"shop for souvenirs","meaning":"お土産を買う","pos":"verb"},{"word":"shop for suppliers","meaning":"供給業者を探す","pos":"verb"},{"word":"place an order","meaning":"注文する","pos":"verb"},{"word":"place large orders","meaning":"大量注文する","pos":"verb"},{"word":"place bulk orders","meaning":"まとめ買い注文する","pos":"verb"},{"word":"sample the food","meaning":"食べ物をサンプリングする","pos":"verb"},{"word":"sample products","meaning":"製品を試す","pos":"verb"},{"word":"sample water","meaning":"水質検査する","pos":"verb"},{"word":"look at the display","meaning":"ディスプレイを見る","pos":"verb"},{"word":"look at toy displays","meaning":"おもちゃの展示を見る","pos":"verb"},{"word":"look at data","meaning":"データを分析する","pos":"verb"},{"word":"deliver the television","meaning":"テレビを配達する","pos":"verb"},{"word":"deliver products","meaning":"製品を配送する","pos":"verb"},{"word":"deliver documents","meaning":"書類を届ける","pos":"verb"},{"word":"contact another store","meaning":"別の店に問い合わせる","pos":"verb"},{"word":"contact suppliers","meaning":"供給業者に連絡する","pos":"verb"},{"word":"contact employers","meaning":"雇用主に連絡する","pos":"verb"},{"word":"wear dresses","meaning":"ドレスを着る","pos":"verb"},{"word":"wear specialized gear","meaning":"専門装備を着用する","pos":"verb"},{"word":"wear out materials","meaning":"素材を摩耗させる","pos":"verb"}]},{"id":"unit-5","title":"Unit 5 Entertainment","items":[{"word":"amusement park","meaning":"遊園地","pos":"noun"},{"word":"auditorium","meaning":"講堂","pos":"noun"},{"word":"brochure","meaning":"案内パンフレット","pos":"noun"},{"word":"exhibit","meaning":"展示物","pos":"noun"},{"word":"fireworks display","meaning":"花火大会","pos":"noun"},{"word":"fitting","meaning":"試着","pos":"noun"},{"word":"observe","meaning":"観察する","pos":"verb"},{"word":"sold out","meaning":"売り切れ","pos":"adjective"},{"word":"admission","meaning":"入場料","pos":"noun"},{"word":"adventurer","meaning":"冒険家","pos":"noun"},{"word":"charming","meaning":"魅力的な","pos":"adjective"},{"word":"interview","meaning":"インタビュー","pos":"noun"},{"word":"musical range","meaning":"音域","pos":"noun"},{"word":"panoramic view","meaning":"一望できる景色","pos":"noun"},{"word":"picturesque","meaning":"絵のように美しい","pos":"adjective"},{"word":"showcase","meaning":"披露する","pos":"verb"},{"word":"be in charge of","meaning":"〜を担当する","pos":"verb"},{"word":"take care of","meaning":"〜の世話をする","pos":"verb"},{"word":"make it","meaning":"間に合う","pos":"verb"},{"word":"in this very …","meaning":"まさにこの〜で","pos":"preposition"}]},{"id":"unit-6","title":"Unit 6 Housing","items":[{"word":"appliance","meaning":"電化製品","pos":"noun"},{"word":"parking garage","meaning":"屋内駐車場","pos":"noun"},{"word":"real estate agent","meaning":"不動産仲介業者","pos":"noun"},{"word":"refrigerator","meaning":"冷蔵庫","pos":"noun"},{"word":"rent","meaning":"家賃","pos":"noun"},{"word":"security system","meaning":"防犯設備","pos":"noun"},{"word":"tenant","meaning":"借り主","pos":"noun"},{"word":"vacant","meaning":"空いている","pos":"adjective"},{"word":"architecture","meaning":"建築様式","pos":"noun"},{"word":"ceiling","meaning":"天井","pos":"noun"},{"word":"deposit","meaning":"敷金","pos":"noun"},{"word":"energy efficiency","meaning":"エネルギー効率","pos":"noun"},{"word":"high-rise condo","meaning":"高層分譲マンション","pos":"noun"},{"word":"housing development","meaning":"住宅開発地","pos":"noun"},{"word":"mansion","meaning":"大邸宅","pos":"noun"},{"word":"utilities","meaning":"電気・ガスなどの公共サービス","pos":"noun"},{"word":"be within walking distance","meaning":"歩いて行ける距離にある","pos":"verb"},{"word":"come across","meaning":"偶然見つける","pos":"verb"},{"word":"gain access to","meaning":"〜を利用できるようになる","pos":"verb"},{"word":"come to one’s attention","meaning":"耳に入る","pos":"verb"}]},{"id":"unit-7","title":"Unit 7 Office","items":[{"word":"agenda","meaning":"議題一覧","pos":"noun"},{"word":"coworker","meaning":"同僚","pos":"noun"},{"word":"document","meaning":"文書","pos":"noun"},{"word":"drawer","meaning":"引き出し","pos":"noun"},{"word":"electricity consumption","meaning":"電力消費量","pos":"noun"},{"word":"energy-saving","meaning":"省エネの","pos":"adjective"},{"word":"office supplies","meaning":"事務用品","pos":"noun"},{"word":"overtime","meaning":"残業","pos":"noun"},{"word":"approach","meaning":"近づく","pos":"verb"},{"word":"confident","meaning":"自信のある","pos":"adjective"},{"word":"deadline","meaning":"締め切り","pos":"noun"},{"word":"disturb","meaning":"邪魔をする","pos":"verb"},{"word":"employee","meaning":"従業員","pos":"noun"},{"word":"extend","meaning":"延長する","pos":"verb"},{"word":"function","meaning":"機能する","pos":"verb"},{"word":"procedure","meaning":"手順","pos":"noun"},{"word":"show … around","meaning":"〜を案内する","pos":"verb"},{"word":"be willing to do","meaning":"進んで〜する","pos":"verb"},{"word":"take one’s place","meaning":"人の代わりを務める","pos":"verb"},{"word":"go over","meaning":"ひと通り確認する","pos":"verb"}]},{"id":"unit-8","title":"Unit 8 Meetings","items":[{"word":"appointment","meaning":"約束した面会","pos":"noun"},{"word":"bother","meaning":"わずらわせる","pos":"verb"},{"word":"budget","meaning":"予算","pos":"noun"},{"word":"clarify","meaning":"明確にする","pos":"verb"},{"word":"development","meaning":"進展","pos":"noun"},{"word":"handout","meaning":"配布資料","pos":"noun"},{"word":"responsibility","meaning":"責任","pos":"noun"},{"word":"review","meaning":"見直す","pos":"verb"},{"word":"achievement","meaning":"達成したこと","pos":"noun"},{"word":"approve","meaning":"承認する","pos":"verb"},{"word":"minutes","meaning":"議事録","pos":"noun"},{"word":"proposal","meaning":"提案","pos":"noun"},{"word":"quarter","meaning":"四半期","pos":"noun"},{"word":"status","meaning":"現状","pos":"noun"},{"word":"strategy","meaning":"戦略","pos":"noun"},{"word":"urgent","meaning":"緊急の","pos":"adjective"},{"word":"hold one’s questions","meaning":"質問を控えておく","pos":"verb"},{"word":"be equipped with","meaning":"〜を備えている","pos":"verb"},{"word":"meet a deadline","meaning":"締め切りに間に合わせる","pos":"verb"},{"word":"keep … informed","meaning":"〜に情報を伝え続ける","pos":"verb"},{"word":"announce","meaning":"発表する","pos":"verb"},{"word":"postpone","meaning":"延期する","pos":"verb"},{"word":"update","meaning":"最新情報","pos":"noun"},{"word":"relocation plan","meaning":"移転計画","pos":"noun"},{"word":"deadline","meaning":"締め切り","pos":"noun"}]}]}];
@@ -234,8 +295,9 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
       ? `自動読み上げ：${autoLocale==='en-GB' ? 'UK' : 'US'}。ボタンで発音を切り替えられます。`
       : '自動読み上げはオフです。ボタンを押すと発音を聞けます。';
   };
+  let enteredQuiz=false;
   function attemptAuto() {
-    if(autoAudio.checked && !pronunciation.hidden) playPronunciation(autoLocale,true);
+    if(enteredQuiz && autoAudio.checked && !pronunciation.hidden) playPronunciation(autoLocale,true);
   }
   synth?.addEventListener?.('voiceschanged',()=>{
     if(waitingForVoice && selectedVoice(autoLocale)) attemptAuto();
@@ -447,7 +509,7 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
     else { stopAudio(); showPronunciation(); }
   }
   function showPractice() {
-    practice.hidden = !deck.length;
+    practice.hidden = !enteredQuiz || !deck.length;
     const suffix = unit ? `／選んだ範囲 ${scope.length}項目` : '';
     $('status').textContent = deck.length
       ? `授業の全範囲 ${course.items.length}項目${suffix}。1セット最大${ROUND_SIZE}項目。`
@@ -565,6 +627,29 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
     waitingForVoice=false;
     if(!done && !answered) attemptAuto();
   }
+  $('cover-start').addEventListener('click',()=>{
+    if(enteredQuiz || !deck.length) return;
+    enteredQuiz=true;
+    $('quiz-shell').dataset.view='practice';
+    $('quiz-cover').hidden=true;
+    $('quiz-settings').hidden=true;
+    $('back-cover').hidden=false;
+    showPractice();
+    $('word').focus();
+    if(i<deck.length && !answered) attemptAuto();
+  });
+  $('back-cover').addEventListener('click',()=>{
+    if(!enteredQuiz) return;
+    stopAudio();
+    waitingForVoice=false;
+    enteredQuiz=false;
+    $('quiz-shell').dataset.view='cover';
+    practice.hidden=true;
+    $('quiz-cover').hidden=false;
+    $('quiz-settings').hidden=false;
+    $('back-cover').hidden=true;
+    $('unit').focus();
+  });
   next.addEventListener('click',()=>{ if(!answered) return; i++;render(true); });
   retry.addEventListener('click',()=>{ if(misses.length) loadRound(misses,true,true); });
   more.addEventListener('click',()=>{ if(remaining.length) nextRound(); });
