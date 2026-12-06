@@ -75,6 +75,13 @@ button:disabled {cursor:default}
 #study-buddy{margin:.55rem 0 .75rem;display:flex;align-items:center;gap:.58rem;padding:.34rem .58rem;border:1px solid #dbe3ef;border-radius:12px;background:linear-gradient(95deg,#f1fff9,#f8faff);min-height:56px}
 #buddy-art{display:grid;place-items:center;flex:0 0 53px;height:49px;transform-origin:50% 70%}
 #buddy-art svg{width:53px;height:49px;overflow:visible}
+#buddy-art svg{transform-origin:50% 70%}
+#practice:not([hidden])[data-buddy-live="true"] #buddy-art svg{animation:buddy-sway 2.8s ease-in-out infinite}
+@keyframes buddy-sway{0%,100%{transform:rotate(-5deg)}50%{transform:translateY(-1px) rotate(5deg)}}
+@media(prefers-reduced-motion:reduce){#practice:not([hidden])[data-buddy-live="true"] #buddy-art svg{animation:none}}
+.buddy-cheer{position:relative;flex:none;padding:.16rem .3rem;border:1px solid #a7d8ca;border-radius:.55rem;background:#fff;color:#224f46;font-size:.7rem;font-weight:700;line-height:1.15;white-space:nowrap}
+.buddy-cheer::before{content:"";position:absolute;top:50%;left:-4px;width:6px;height:6px;background:#fff;border-left:1px solid #a7d8ca;border-bottom:1px solid #a7d8ca;transform:translateY(-50%) rotate(45deg)}
+#practice[data-buddy-live="false"] .buddy-cheer{display:none}
 .buddy-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:center;flex:1;min-width:0}
 #buddy-progress{width:100%;height:.47rem;appearance:none;accent-color:#2b8e76;display:block}
 #buddy-progress::-webkit-progress-bar{background:#e0e8f2;border-radius:12px}
@@ -174,7 +181,8 @@ button:disabled {cursor:default}
     <div class="bar"><span id="mode"></span><span id="progress"></span></div>
     <aside id="study-buddy" aria-label="相棒の成長">
       <span id="buddy-art" role="img" aria-label="たまご"></span>
-      <div class="buddy-copy">
+      <span class="buddy-cheer">がんばれ！</span>
+    <div class="buddy-copy">
         <progress id="buddy-progress" value="0" max="50" aria-label="このセットの進み具合"></progress>
         <span id="buddy-score"></span>
       </div>
@@ -608,6 +616,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     retry.hidden=true;
     const word=$('word');
     const done=i===deck.length;
+    practice.dataset.buddyLive=String(!done);
     $('mode').textContent = activeMode==='flashcard' ? '単語帳' : '意味を選ぶ';
     $('progress').textContent = `${reviewing ? '復習' : `セット ${round} / ${Math.ceil(scope.length / ROUND_SIZE)}`}${done ? '' : `　${i+1} / ${deck.length}`}`;
     if (done) {
