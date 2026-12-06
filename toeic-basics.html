@@ -34,6 +34,14 @@ button:disabled {cursor:default}
 #audio-status {font-size:.9rem;color:#415678;margin:.45rem 0 0}
 #audio-status:empty {margin:0}
 
+#result-icon{display:inline-block;font-size:2.2rem;line-height:1.2;transform-origin:center}
+#result-icon[hidden],#perfect[hidden]{display:none}
+#perfect{margin:.6rem 0;color:#9a3b00;display:flex;align-items:center;justify-content:center;gap:.7rem}
+#perfect span{font-size:3rem} #perfect strong{font-size:clamp(2.6rem,12vw,4.8rem);line-height:1.1}
+#perfect:not([hidden]){animation:cracker-pop .35s ease-out both}
+#result-icon[data-result="correct"]{animation:cracker-pop .35s ease-out both}
+@keyframes cracker-pop{0%{transform:scale(.65)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#result-icon[data-result="correct"],#perfect:not([hidden]){animation:none}}
 </style>
 
 
@@ -63,11 +71,13 @@ button:disabled {cursor:default}
         <button type="button" id="speak-gb" class="plain">🔊 イギリス英語（UK）</button>
         <button type="button" id="speak-us" class="plain">🔊 アメリカ英語（US）</button>
       </div>
+      <label class="auto-label" for="auto-audio"><input id="auto-audio" type="checkbox" checked> 次の問題を自動で読み上げる</label>
+      <p id="audio-caption">自動読み上げ：US。UKボタンで切り替えられます。</p>
       <p id="audio-status" role="status"></p>
     </div>
     <p id="instruction"></p>
     <div id="choices"></div>
-    <p id="feedback" aria-live="polite"></p>
+    <span id="result-icon" aria-hidden="true" hidden></span><div id="perfect" hidden aria-label="全問正解、天才！"><span aria-hidden="true">🐶🎉</span><strong>天才！</strong></div><p id="feedback" aria-live="polite"></p>
     <div class="actions">
       <button type="button" id="reveal" hidden>意味を見る</button>
       <button type="button" id="next" hidden>次へ</button>
@@ -94,6 +104,49 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
   const synth = window.speechSynthesis;
   const accentNames = {'en-GB':'イギリス英語（UK）','en-US':'アメリカ英語（US）'};
   let activeClip = null, speech = null, playbackId = 0;
+  let autoLocale = 'en-US', waitingForVoice = false;
+  const autoAudio = $('auto-audio');
+  let effectsContext;
+  function playResult(isCorrect) {
+    const resultIcon=$('result-icon');
+    resultIcon.dataset.result=isCorrect ? 'correct' : 'incorrect';
+    resultIcon.textContent=isCorrect ? '🎉' : '😞';
+    resultIcon.hidden=false;
+    stopAudio();
+    const AudioCtx=window.AudioContext ?? window.webkitAudioContext;
+    if(!AudioCtx) return;
+    try {
+      effectsContext ??= new AudioCtx();
+      const sequence=isCorrect ? [[740,0,.13],[1046.5,.105,.19]] : [[155,0,.21]];
+      const sound=()=>{
+        const at=effectsContext.currentTime+.012;
+        for(const [hz,delay,duration] of sequence) {
+          const note=effectsContext.createOscillator(), gain=effectsContext.createGain();
+          note.type=isCorrect ? 'sine' : 'triangle';
+          note.frequency.value=hz;
+          gain.gain.setValueAtTime(.0001,at+delay);
+          gain.gain.exponentialRampToValueAtTime(.09,at+delay+.012);
+          gain.gain.exponentialRampToValueAtTime(.0001,at+delay+duration);
+          note.connect(gain);gain.connect(effectsContext.destination);
+          note.start(at+delay);note.stop(at+delay+duration+.02);
+        }
+      };
+      if(effectsContext.state==='suspended') effectsContext.resume().then(sound).catch(()=>{});
+      else sound();
+    } catch {}
+  }
+  const selectedVoice = locale => synth?.getVoices().find(v=>v.lang?.replaceAll('_','-').toLowerCase()===locale.toLowerCase());
+  const audioCaption = () => {
+    $('audio-caption').textContent = autoAudio.checked
+      ? `自動読み上げ：${autoLocale==='en-GB' ? 'UK' : 'US'}。ボタンで発音を切り替えられます。`
+      : '自動読み上げはオフです。ボタンを押すと発音を聞けます。';
+  };
+  function attemptAuto() {
+    if(autoAudio.checked && !pronunciation.hidden) playPronunciation(autoLocale,true);
+  }
+  synth?.addEventListener?.('voiceschanged',()=>{
+    if(waitingForVoice && selectedVoice(autoLocale)) attemptAuto();
+  });
   if(synth) synth.getVoices();
   const string = x => typeof x === 'string' && x.trim();
   const array = x => Array.isArray(x) ? x : [];
@@ -123,16 +176,18 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
     if(speech){ speech=null; synth?.cancel(); }
     audioStatus.textContent='';
   }
-  function playPronunciation(locale) {
+  function playPronunciation(locale, automatic=false) {
+    waitingForVoice = false;
     const item=deck[i];
     if(pronunciation.hidden || !item) return;
     stopAudio();
     const ticket=playbackId;
     const say = () => {
       if(ticket !== playbackId) return;
-      const voice=synth?.getVoices().find(v=>v.lang?.replaceAll('_','-').toLowerCase()===locale.toLowerCase());
+      const voice=selectedVoice(locale);
       if(!voice || !window.SpeechSynthesisUtterance) {
-        audioStatus.textContent=`${accentNames[locale]}の音声をこの端末で再生できません。`;
+        waitingForVoice=automatic && !!synth;
+        audioStatus.textContent=`${accentNames[locale]}の音声が見つかりません。別の発音を選ぶか、端末の音声設定を確認してください。`;
         return;
       }
       try {
@@ -141,10 +196,12 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
         utterance.rate=SPEECH_RATE; utterance.pitch=1;
         speech=utterance;
         utterance.onend=()=>{ if(ticket===playbackId) speech=null; };
-        utterance.onerror=()=>{
+        utterance.onerror=(event)=>{
           if(ticket!==playbackId) return;
           speech=null;
-          audioStatus.textContent=`${accentNames[locale]}を再生できませんでした。もう一度お試しください。`;
+          audioStatus.textContent=automatic && event?.error==='not-allowed'
+            ? '初回はUKかUSを一度押してください。次の問題から自動で再生します。'
+            : `${accentNames[locale]}を再生できませんでした。ボタンを押してお試しください。`;
         };
         synth.speak(utterance);
       } catch {
@@ -242,6 +299,8 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
     showPronunciation();
     choices.replaceChildren();
     feedback.textContent='';
+    $('result-icon').hidden=true;
+    $('perfect').hidden=true;
     reveal.hidden=true;
     next.hidden=true;
     more.hidden=true;
@@ -254,6 +313,7 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
     if (done) {
       word.lang='ja';
       word.textContent='おつかれさま！';
+      $('perfect').hidden=reviewing || activeMode!=='quiz' || !quizCount || correct!==deck.length;
       const score = activeMode==='flashcard' || quizCount===0 ? `${deck.length}項目の練習が終わりました。` : `${quizCount}問中 ${correct}問正解。`;
       $('instruction').textContent = score + (remaining.length ? ` この範囲に、まだ出ていない問題が${remaining.length}項目あります。` : ' この範囲を一通り練習しました。');
       retry.hidden=!misses.length;
@@ -296,6 +356,8 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
               if(b.textContent===answer) b.classList.add('correct');
               else if(b===button) b.classList.add('incorrect');
             }
+            playResult(isCorrect);
+            if(reversed && autoAudio.checked){const current=playbackId;window.setTimeout(()=>{if(current===playbackId && answered) attemptAuto();},330);}
             feedback.textContent=isCorrect ? '正解！' : `不正解。正解は「${answer}」です。`;
             next.hidden=false; next.focus();
           });
@@ -304,6 +366,8 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
       }
     }
     if(focus) word.focus();
+    waitingForVoice=false;
+    if(!done) attemptAuto();
   }
   next.addEventListener('click',()=>{ if(!answered) return; i++;render(true); });
   retry.addEventListener('click',()=>{ if(misses.length) loadRound(misses,true,true); });
@@ -312,8 +376,9 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
   courseSelect.addEventListener('change',chooseCourse);
   unitSelect.addEventListener('change',chooseUnit);
   direction.addEventListener('change',()=>begin(false));
-  $('speak-gb').addEventListener('click',()=>playPronunciation('en-GB'));
-  $('speak-us').addEventListener('click',()=>playPronunciation('en-US'));
+  autoAudio.addEventListener('change',()=>{ audioCaption(); if(autoAudio.checked) attemptAuto(); else {waitingForVoice=false;stopAudio();} });
+  for(const [id,locale] of [['speak-gb','en-GB'],['speak-us','en-US']]) $(id).addEventListener('click',()=>{autoLocale=locale; audioCaption(); playPronunciation(locale);});
+  audioCaption();
   fill(courseSelect,courses);
   chooseCourse();
 })();
