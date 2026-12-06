@@ -37,6 +37,13 @@ button:disabled {cursor:default}
 #result-icon{display:inline-block;font-size:2.2rem;line-height:1.2;transform-origin:center}
 #result-icon[hidden],#perfect[hidden]{display:none}
 #perfect{margin:.6rem 0;color:#9a3b00;display:flex;align-items:center;justify-content:center;gap:.7rem}
+#perfect{flex-wrap:wrap;column-gap:1rem;row-gap:.15rem}
+#perfect .okan-wrap{display:grid;justify-items:center;flex:none}
+#perfect .okan-bubble{position:relative;z-index:1;background:#fff7d8;border:1px solid #c17c48;color:#703c2c;border-radius:1rem;padding:.27rem .55rem;font-size:clamp(.78rem,3.5vw,1.04rem);font-weight:800;line-height:1.25;white-space:nowrap}
+#perfect .okan-bubble::after{content:"";position:absolute;bottom:-.29rem;left:55%;width:.45rem;height:.45rem;background:inherit;border-right:1px solid #c17c48;border-bottom:1px solid #c17c48;transform:rotate(45deg)}
+#perfect:not([hidden]) .okan-bubble{animation:okan-speech .22s .38s ease-out both}
+@keyframes okan-speech{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#perfect:not([hidden]) .okan-bubble{animation:none}}
 #perfect .banzai-dog{width:clamp(5.6rem,24vw,8.7rem);height:auto;flex:none;overflow:visible}
 #perfect strong{font-size:clamp(2.6rem,12vw,4.8rem);line-height:1.1;color:#73d5f6;-webkit-text-stroke:1px #135675;paint-order:stroke fill;text-shadow:0 1px 0 #135675}
 #perfect:not([hidden]) .banzai-hop{animation:banzai-hop 1.18s ease-out both}
@@ -120,7 +127,7 @@ button:disabled {cursor:default}
     </div>
     <p id="instruction"></p>
     <div id="choices"></div>
-    <div id="celebration" aria-hidden="true"></div><span id="result-icon" aria-hidden="true" hidden></span><div id="perfect" hidden aria-label="全問正解、天才！"><svg class="banzai-dog" viewBox="-8 -12 144 127" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <div id="celebration" aria-hidden="true"></div><span id="result-icon" aria-hidden="true" hidden></span><div id="perfect" hidden aria-label="全問正解、天才！ 今夜はスキヤキや！"><div class="okan-wrap"><div class="okan-bubble" aria-hidden="true">今夜はスキヤキや！</div><svg class="banzai-dog" viewBox="-8 -12 144 127" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
 <ellipse cx="64" cy="106" rx="35" ry="5" fill="#ead8c7"/>
 <g class="banzai-hop">
  <g transform="translate(44 75)"><g class="banzai-left"><path d="M2 2Q-17 0-28-34" fill="none" stroke="#dfa45e" stroke-width="13" stroke-linecap="round"/><path d="M-25-25l-4-10" stroke="#f9bc9a" stroke-width="9" stroke-linecap="round"/><path d="M-29-34l-3-6m5 5v-7m2 8 3-6m-10 6-5-3" fill="none" stroke="#f9bc9a" stroke-width="2.5" stroke-linecap="round"/><path d="M-5-6q1-3-1-4m-8-5q2-2 0-4" stroke="#613824" fill="none" stroke-width="2.8" stroke-linecap="round"/></g></g>
@@ -137,7 +144,7 @@ button:disabled {cursor:default}
  <ellipse cx="47" cy="54" rx="5" ry="3" fill="#ef8b87"/><ellipse cx="81" cy="54" rx="5" ry="3" fill="#ef8b87"/>
  <path d="M55 55q9 4 18 0-1 12-9 12t-9-12Z" fill="#713747"/><path d="M59 64q5-5 10 0-5 4-10 0" fill="#f48893"/>
 
-</g></svg><strong>天才！</strong></div><p id="feedback" aria-live="polite"></p>
+</g></svg></div><strong>天才！</strong></div><p id="feedback" aria-live="polite"></p>
     <div class="actions">
       <button type="button" id="reveal" hidden>意味を見る</button>
       <button type="button" id="next" hidden>次へ</button>
