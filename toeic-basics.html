@@ -42,6 +42,21 @@ button:disabled {cursor:default}
 #result-icon[data-result="correct"]{animation:cracker-pop .35s ease-out both}
 @keyframes cracker-pop{0%{transform:scale(.65)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#result-icon[data-result="correct"],#perfect:not([hidden]){animation:none}}
+
+.sound-settings{display:flex;gap:.55rem .9rem;flex-wrap:wrap;padding:.55rem .65rem;border:1px solid #d8dfe8;border-radius:.6rem;margin:.55rem 0 0}
+.sound-settings legend{font-size:.82rem;padding:0 .35rem}
+.sound-settings label{display:flex;align-items:center;gap:.38rem;font-size:.9rem;cursor:pointer;margin:0}
+.sound-settings input{width:1.12rem;height:1.12rem;accent-color:#175cd3;margin:0}
+#practice{position:relative;isolation:isolate;overflow:hidden}
+#celebration{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.fx{position:absolute;width:9px;height:15px;background:var(--c);opacity:0;left:var(--side);top:52%;border-radius:2px;animation:piece-flight .95s cubic-bezier(.19,.73,.4,1) both;animation-delay:var(--delay)}
+.fx:nth-child(4n){border-radius:50%;width:9px;height:9px}
+.fx.miss{top:20%;width:13px;height:13px;border-radius:3px;animation-name:miss-fall;animation-duration:.82s}
+@keyframes piece-flight{0%{opacity:0;transform:translate(0,0) rotate(0)}12%{opacity:1}60%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:1}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 65px)) rotate(calc(var(--r) + 160deg))}}
+@keyframes miss-fall{0%{opacity:0;transform:translate(0,-30px) rotate(0)}18%{opacity:.92}58%{opacity:.87}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+#result-icon[data-result="incorrect"]{animation:miss-bounce .48s ease-out both}
+@keyframes miss-bounce{0%{transform:translateY(-12px) rotate(-8deg) scale(.65)}40%{transform:translateY(4px) rotate(8deg) scale(1.16)}62%{transform:translateY(-2px) rotate(-5deg)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.fx{display:none;animation:none}#result-icon[data-result="incorrect"]{animation:none}}
 </style>
 
 
@@ -62,6 +77,10 @@ button:disabled {cursor:default}
       </select>
     </div>
     <p id="status" role="status"></p>
+    <fieldset class="sound-settings"><legend>音の設定</legend>
+      <label><input id="auto-audio" type="checkbox" checked> 自動読み上げ</label>
+      <label><input id="effect-audio" type="checkbox" checked> 効果音</label>
+    </fieldset>
   </section>
   <section class="card" id="practice" aria-label="練習" hidden>
     <div class="bar"><span id="mode"></span><span id="progress"></span></div>
@@ -71,13 +90,13 @@ button:disabled {cursor:default}
         <button type="button" id="speak-gb" class="plain">🔊 イギリス英語（UK）</button>
         <button type="button" id="speak-us" class="plain">🔊 アメリカ英語（US）</button>
       </div>
-      <label class="auto-label" for="auto-audio"><input id="auto-audio" type="checkbox" checked> 次の問題を自動で読み上げる</label>
+      
       <p id="audio-caption">自動読み上げ：US。UKボタンで切り替えられます。</p>
       <p id="audio-status" role="status"></p>
     </div>
     <p id="instruction"></p>
     <div id="choices"></div>
-    <span id="result-icon" aria-hidden="true" hidden></span><div id="perfect" hidden aria-label="全問正解、天才！"><span aria-hidden="true">🐶🎉</span><strong>天才！</strong></div><p id="feedback" aria-live="polite"></p>
+    <div id="celebration" aria-hidden="true"></div><span id="result-icon" aria-hidden="true" hidden></span><div id="perfect" hidden aria-label="全問正解、天才！"><span aria-hidden="true">🐶🎉</span><strong>天才！</strong></div><p id="feedback" aria-live="polite"></p>
     <div class="actions">
       <button type="button" id="reveal" hidden>意味を見る</button>
       <button type="button" id="next" hidden>次へ</button>
@@ -105,20 +124,44 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
   const accentNames = {'en-GB':'イギリス英語（UK）','en-US':'アメリカ英語（US）'};
   let activeClip = null, speech = null, playbackId = 0;
   let autoLocale = 'en-US', waitingForVoice = false;
-  const autoAudio = $('auto-audio');
+  const autoAudio = $('auto-audio'), effectAudio = $('effect-audio'), celebration = $('celebration');
+  const pref = 'practice-sound:' + (window.PRACTICE_DATA?.[0]?.id || 'course') + ':';
+  function restoreAudio(input,key){try {input.checked=window.localStorage.getItem(pref+key)!=='off';}catch{}}
+  function saveAudio(input,key){try {window.localStorage.setItem(pref+key,input.checked?'on':'off');}catch{}}
+  restoreAudio(autoAudio,'reading'); restoreAudio(effectAudio,'effects');
+  const effectNodes = new Set();
+  function animateResult(isCorrect) {
+    celebration.replaceChildren();
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const colors=isCorrect ? ['#f52776','#fbb500','#3684ff','#23ad6d','#ae50d9','#ff6a2e'] : ['#7852af','#5478bd','#ee426f','#6879b5','#a43567'];
+    const particles=[];
+    for(let j=0;j<(isCorrect?32:22);j++){
+      const p=document.createElement('span');
+      p.className=isCorrect?'fx':'fx miss';
+      const left=j%2===0;
+      const x=isCorrect ? (left?1:-1)*(24+(j*17)%104) : ((j*13)%63)-31;
+      const y=isCorrect ? -25-(j*23)%105 : 45+(j*19)%125;
+      for(const [k,v] of Object.entries({side:isCorrect?(left?'3%':'97%'):(8+(j*17)%84)+'%',x:x+'px',y:y+'px',r:((j%2?1:-1)*(150+j*31))+'deg',c:colors[j%colors.length],delay:(j%7)*19+'ms'}))p.style.setProperty('--'+k,v);
+      particles.push(p);
+    }
+    celebration.append(...particles);
+  }
   let effectsContext;
   function playResult(isCorrect) {
     const resultIcon=$('result-icon');
     resultIcon.dataset.result=isCorrect ? 'correct' : 'incorrect';
     resultIcon.textContent=isCorrect ? '🎉' : '😞';
     resultIcon.hidden=false;
+    animateResult(isCorrect);
     stopAudio();
+    if(!effectAudio.checked) return;
     const AudioCtx=window.AudioContext ?? window.webkitAudioContext;
     if(!AudioCtx) return;
     try {
       effectsContext ??= new AudioCtx();
       const sequence=isCorrect ? [[740,0,.13],[1046.5,.105,.19]] : [[155,0,.21]];
       const sound=()=>{
+        if(!effectAudio.checked) return;
         const at=effectsContext.currentTime+.012;
         for(const [hz,delay,duration] of sequence) {
           const note=effectsContext.createOscillator(), gain=effectsContext.createGain();
@@ -128,6 +171,7 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
           gain.gain.exponentialRampToValueAtTime(.09,at+delay+.012);
           gain.gain.exponentialRampToValueAtTime(.0001,at+delay+duration);
           note.connect(gain);gain.connect(effectsContext.destination);
+          effectNodes.add(note);note.onended=()=>effectNodes.delete(note);
           note.start(at+delay);note.stop(at+delay+duration+.02);
         }
       };
@@ -300,6 +344,7 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
     choices.replaceChildren();
     feedback.textContent='';
     $('result-icon').hidden=true;
+    celebration.replaceChildren();
     $('perfect').hidden=true;
     reveal.hidden=true;
     next.hidden=true;
@@ -376,7 +421,8 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
   courseSelect.addEventListener('change',chooseCourse);
   unitSelect.addEventListener('change',chooseUnit);
   direction.addEventListener('change',()=>begin(false));
-  autoAudio.addEventListener('change',()=>{ audioCaption(); if(autoAudio.checked) attemptAuto(); else {waitingForVoice=false;stopAudio();} });
+  effectAudio.addEventListener('change',()=>{saveAudio(effectAudio,'effects');if(!effectAudio.checked){for(const note of effectNodes){try{note.stop();}catch{}}effectNodes.clear();}});
+  autoAudio.addEventListener('change',()=>{ saveAudio(autoAudio,'reading');audioCaption(); if(autoAudio.checked) attemptAuto(); else {waitingForVoice=false;stopAudio();} });
   for(const [id,locale] of [['speak-gb','en-GB'],['speak-us','en-US']]) $(id).addEventListener('click',()=>{autoLocale=locale; audioCaption(); playPronunciation(locale);});
   audioCaption();
   fill(courseSelect,courses);
