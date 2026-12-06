@@ -57,6 +57,16 @@ button:disabled {cursor:default}
 #result-icon[data-result="incorrect"]{animation:miss-bounce .48s ease-out both}
 @keyframes miss-bounce{0%{transform:translateY(-12px) rotate(-8deg) scale(.65)}40%{transform:translateY(4px) rotate(8deg) scale(1.16)}62%{transform:translateY(-2px) rotate(-5deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.fx{display:none;animation:none}#result-icon[data-result="incorrect"]{animation:none}}
+
+#study-buddy{margin:.55rem 0 .75rem;display:flex;align-items:center;gap:.58rem;padding:.34rem .58rem;border:1px solid #dbe3ef;border-radius:12px;background:linear-gradient(95deg,#f1fff9,#f8faff);min-height:56px}
+#buddy-art{display:grid;place-items:center;flex:0 0 53px;height:49px;transform-origin:50% 70%}
+#buddy-art svg{width:53px;height:49px;overflow:visible}
+.buddy-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem .5rem;align-items:center;flex:1;min-width:0}
+#buddy-name{grid-column:1/-1;color:#273956;font-size:.88rem}
+#buddy-progress{width:100%;height:.47rem;appearance:none;accent-color:#2b8e76;display:block}
+#buddy-progress::-webkit-progress-bar{background:#e0e8f2;border-radius:12px}
+#buddy-progress::-webkit-progress-value{background:linear-gradient(90deg,#35a984,#739fee);border-radius:12px}
+#buddy-score{font-size:.72rem;line-height:1.1;color:#344865;white-space:nowrap}
 </style>
 
 
@@ -84,6 +94,13 @@ button:disabled {cursor:default}
   </section>
   <section class="card" id="practice" aria-label="練習" hidden>
     <div class="bar"><span id="mode"></span><span id="progress"></span></div>
+    <aside id="study-buddy" aria-label="相棒の成長">
+      <span id="buddy-art" role="img" aria-label="たまご"></span>
+      <div class="buddy-copy"><strong id="buddy-name">ことばドラゴン</strong>
+        <progress id="buddy-progress" value="0" max="50" aria-label="このセットの進み具合"></progress>
+        <span id="buddy-score"></span>
+      </div>
+    </aside>
     <h2 id="word" lang="en" tabindex="-1"></h2>
     <div id="pronunciation" hidden aria-label="発音を聞く">
       <div class="audio-actions">
@@ -205,6 +222,57 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
   })).map(c=>({...c, items:c.units.flatMap(u=>u.items)}));
   let course, unit, scope = [], remaining = [], deck = [], misses = [], i = 0,
     correct = 0, quizCount = 0, answered = false, activeMode, round = 0, reviewing = false;
+  const buddyArt=$('buddy-art'), buddyProgress=$('buddy-progress'), buddyScore=$('buddy-score');
+  function buddySvg(stage,mood) {
+    const start='<svg viewBox="0 0 68 61" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">';
+    const end='</svg>';
+    const shadow='<ellipse cx="34" cy="55" rx="24" ry="4" fill="#233556" opacity=".10"/>';
+    if(stage===0)return start+shadow+'<path d="M15 36c0-13 9-29 19-29s19 16 19 29c0 11-7 17-19 17s-19-6-19-17Z" fill="#fff1b5" stroke="#b27a47" stroke-width="2"/><ellipse cx="24" cy="25" rx="5" ry="7" fill="#fff9de"/><circle cx="40" cy="34" r="4" fill="#69cbb6"/><circle cx="30" cy="43" r="3" fill="#f5a5a8"/>'+end;
+    const low=mood==='low',high=mood==='high';
+    const fill=low?'#aaa7da':high?'#74dfbc':'#8bc6f3';
+    const stroke=low?'#6e629b':high?'#167b68':'#3e679e';
+    const belly=low?'#e6dbf9':high?'#e3ffdb':'#e6f4ff';
+    const wings=stage>=2
+      ? (low
+        ? '<path d="M24 39Q13 36 9 46Q16 52 27 46M44 39Q55 36 59 46Q52 52 41 46"'
+        : '<path d="M25 39Q12 22 6 30Q8 45 25 47M43 39Q56 22 62 30Q60 45 43 47"')
+        +' fill="'+belly+'" stroke="'+stroke+'" stroke-width="1.7"/>'
+      : '';
+    const badge=stage>=3
+      ? (high
+        ? '<path d="M24 14 21 5 28 9 34 3 40 9 47 5 44 14Z" fill="#ffd46e" stroke="#ac742f" stroke-width="1.4"/><path d="M60 12v9m-4.5-4.5h9M8 10v7m-3.5-3.5h7" stroke="#eba33f" stroke-linecap="round" stroke-width="1.6"/>'
+        : low
+          ? '<path d="M51 19q4 5 4 7a3 3 0 1 1-6 0q0-2 2-7Z" fill="#78abef"/><path d="M10 18q4-5 8 0m-10 5q4-4 7 0" fill="none" stroke="#a3a6c5" stroke-linecap="round"/>'
+          : '<path d="M33 16q-1-9 8-10-1 8-8 10Z" fill="#b6e174" stroke="#527e55" stroke-width="1.2"/>')
+      : '<path d="M27 22l-5-9 9 3m10 6 5-9-9 3" fill="'+belly+'" stroke="'+stroke+'" stroke-linejoin="round" stroke-width="1.5"/>';
+    const eyes=low?'<path d="M24 32l5 2m15-2-5 2" fill="none" stroke="#343052" stroke-width="2" stroke-linecap="round"/>':'<circle cx="27" cy="33" r="1.8" fill="#233556"/><circle cx="41" cy="33" r="1.8" fill="#233556"/>';
+    const mouth=low?'M30 42q4-4 8 0':'M30 39q4 5 8 0';
+    const shell=stage===1?'<path d="M17 44l8 3 5-4 5 5 7-4 9 1-6 9H23Z" fill="#fff1b5" stroke="#b27a47" stroke-width="1.5"/>':'';
+    const grown=stage===4 ? (high ? '<path d="M5 34l2 3 4 0-3 3 1 4-4-2-3 2 1-4-3-3 4 0Z M63 40l1 3 4 0-3 2 1 4-3-2-3 2 1-4-3-2 4 0Z" fill="#f9b947"/>' : '<path d="M44 51q11 1 16-5" fill="none" stroke="'+stroke+'" stroke-width="2.4" stroke-linecap="round"/>') : '';
+    return start+shadow+grown+wings+'<path d="M21 38C14 27 21 17 34 17s20 10 13 21c7 9 0 15-13 15s-20-6-13-15Z" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/><ellipse cx="34" cy="45" rx="10" ry="5" fill="'+belly+'"/>'+badge+eyes+'<path d="'+mouth+'" fill="none" stroke="#343052" stroke-width="1.7" stroke-linecap="round"/><ellipse cx="22" cy="39" rx="3" ry="1.6" fill="#f497a7"/><ellipse cx="46" cy="39" rx="3" ry="1.6" fill="#f497a7"/>'+shell+end;
+  }
+  function updateBuddy() {
+    const count=Math.min(deck.length,i+(answered && i<deck.length ? 1 : 0));
+    const size=deck.length || 1;
+    const fraction=count/size,rate=quizCount ? correct/quizCount : 0;
+    const stage=count===0 ? 0 : fraction<.25 ? 1 : fraction<.55 ? 2 : fraction<.85 ? 3 : 4;
+    const mood=quizCount<3 ? 'mid' : rate<.55 ? 'low' : rate>=.80 ? 'high' : 'mid';
+    const names=['たまご','生まれたて','つばさが生えた','すくすく育った','立派に育った'];
+    let label=names[stage];
+    if(mood==='low') label=stage===4?'しょんぼりドラゴン':'しょんぼり気味';
+    else if(mood==='high'&&stage===4) label='キラキラ王冠ドラゴン';
+    $('buddy-name').textContent='ことばドラゴン：'+label;
+    buddyProgress.max=size;buddyProgress.value=count;
+    buddyScore.textContent=count+' / '+(deck.length || 0)+'問'+(quizCount?' · 正解 '+correct+'問':'');
+    buddyArt.setAttribute('aria-label',label);
+    const key=stage+'-'+mood;
+    if(buddyArt.dataset.state===key)return;
+    buddyArt.dataset.state=key;buddyArt.innerHTML=buddySvg(stage,mood);
+    if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      buddyArt.getAnimations?.().forEach(a=>a.cancel());
+      buddyArt.animate?.([{transform:'translateY(2px) scale(.84)'},{transform:'translateY(-5px) scale(1.12)'},{transform:'translateY(0) scale(1)'}],{duration:380,easing:'ease-out'});
+    }
+  }
   function canUseAudio() {
     return course?.id === 'english-2' || course?.id === 'toeic';
   }
@@ -380,6 +448,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
           if (answered) return;
           answered=true;
           showPronunciation();
+          updateBuddy();
           feedback.textContent=`${reversed ? '英語' : '意味'}：${answer}`;
           next.hidden=false; next.focus(); reveal.hidden=true;
         };
@@ -401,6 +470,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
               if(b.textContent===answer) b.classList.add('correct');
               else if(b===button) b.classList.add('incorrect');
             }
+            updateBuddy();
             playResult(isCorrect);
             feedback.textContent=isCorrect ? '正解！' : `不正解。正解は「${answer}」です。`;
             next.hidden=false; next.focus();
@@ -409,6 +479,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
         }
       }
     }
+    updateBuddy();
     if(focus) word.focus();
     waitingForVoice=false;
     if(!done) attemptAuto();
