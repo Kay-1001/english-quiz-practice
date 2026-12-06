@@ -142,7 +142,7 @@ button:disabled {cursor:default}
 </head>
 <body>
 <main id="quiz-shell">
-  <header><div class="quiz-heading"><h1>英語演習２｜TEST 2 語句練習</h1><button type="button" id="back-cover" class="plain" hidden>設定</button></div>
+  <header><div class="quiz-heading"><h1>英語演習２｜TEST 2 語句練習</h1><button type="button" id="back-cover" class="plain" hidden>← 表紙へ</button></div>
   <p>問題と選択肢は毎回自動で並び替わります。範囲を選んで繰り返し練習できます。</p></header>
   <section class="card" id="quiz-settings" aria-label="練習範囲">
     <select id="course" aria-label="授業" hidden></select>
@@ -165,6 +165,7 @@ button:disabled {cursor:default}
     <h2 id="cover-title">練習を始めよう</h2>
     <p>範囲を選んで「練習を始める」を押してください。自動読み上げがオンなら、最初の英語から読み上げます。</p>
     <button type="button" id="cover-start">練習を始める</button>
+    <button type="button" id="cover-restart" class="plain" hidden>最初からやり直す</button>
   </section>
   <section class="card" id="practice" aria-label="練習" hidden>
     <div class="bar"><span id="mode"></span><span id="progress"></span></div>
@@ -289,7 +290,11 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
       else sound();
     } catch {}
   }
-  const selectedVoice = locale => synth?.getVoices().find(v=>v.lang?.replaceAll('_','-').toLowerCase()===locale.toLowerCase());
+  const voiceList = () => {
+    try { return synth?.getVoices() ?? []; } catch { return []; }
+  };
+  const voiceLang = v => (v.lang ?? '').replaceAll('_','-').toLowerCase();
+  const selectedVoice = (locale, voices) => voices.find(v=>voiceLang(v)===locale.toLowerCase());
   const audioCaption = () => {
     $('audio-caption').textContent = autoAudio.checked
       ? `自動読み上げ：${autoLocale==='en-GB' ? 'UK' : 'US'}。ボタンで発音を切り替えられます。`
@@ -297,12 +302,10 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
   };
   let enteredQuiz=false;
   function attemptAuto() {
-    if(enteredQuiz && autoAudio.checked && !pronunciation.hidden) playPronunciation(autoLocale,true);
+    if(enteredQuiz && autoAudio.checked && !isReverse() && !pronunciation.hidden) playPronunciation(autoLocale,true);
   }
-  synth?.addEventListener?.('voiceschanged',()=>{
-    if(waitingForVoice && selectedVoice(autoLocale)) attemptAuto();
-  });
-  if(synth) synth.getVoices();
+  // Warm the browser's voice inventory; don't wait for it before processing a user's tap.
+  voiceList();
   const string = x => typeof x === 'string' && x.trim();
   const array = x => Array.isArray(x) ? x : [];
   const clean = items => array(items)
@@ -347,7 +350,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     return course?.id === 'toeic' && direction.value === 'ja-en';
   }
   function showPronunciation() {
-    pronunciation.hidden = !(canUseAudio() && deck[i] && (!isReverse() || answered));
+    pronunciation.hidden = !(canUseAudio() && deck[i] && !isReverse());
   }
   function stopAudio() {
     playbackId++;
@@ -358,20 +361,28 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
   function playPronunciation(locale, automatic=false) {
     waitingForVoice = false;
     const item=deck[i];
-    if(pronunciation.hidden || !item) return;
+    if(isReverse() || pronunciation.hidden || !item) return;
     stopAudio();
     const ticket=playbackId;
     const say = () => {
       if(ticket !== playbackId) return;
-      const voice=selectedVoice(locale);
-      if(!voice || !window.SpeechSynthesisUtterance) {
-        waitingForVoice=automatic && !!synth;
-        audioStatus.textContent=`${accentNames[locale]}の音声が見つかりません。別の発音を選ぶか、端末の音声設定を確認してください。`;
+      if(!synth || !window.SpeechSynthesisUtterance) {
+        audioStatus.textContent='このブラウザでは読み上げを使えません。';
+        return;
+      }
+      const voices=voiceList();
+      const exact=selectedVoice(locale,voices);
+      // As in the regular app, let the browser resolve the language when it has not listed its voices.
+      const alternative=automatic && !exact ? voices.find(v=>/^en(?:-|$)/u.test(voiceLang(v))) : null;
+      if(!automatic && voices.length && !exact) {
+        audioStatus.textContent=`${accentNames[locale]}の音声が端末にありません。`;
         return;
       }
       try {
         const utterance = new window.SpeechSynthesisUtterance(item.spokenWord);
-        utterance.lang=locale; utterance.voice=voice;
+        utterance.lang=alternative?.lang || locale;
+        if(exact || alternative) utterance.voice=exact || alternative;
+        if(alternative) audioStatus.textContent=`${accentNames[locale]}音声がないため、端末の英語音声を使用します。`;
         utterance.rate=SPEECH_RATE; utterance.pitch=1;
         speech=utterance;
         utterance.onend=()=>{ if(ticket===playbackId) speech=null; };
@@ -492,6 +503,11 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     saveProgress(true);
     return true;
   }
+  function updateCoverButtons() {
+    const started=deck.length>0 && (i>0 || answered || round>1 || reviewing);
+    $('cover-start').textContent=started?'続きから始める':'練習を始める';
+    $('cover-restart').hidden=!started;
+  }
   function chooseCourse(restoreSelection=false) {
     course = courses[Number(courseSelect.value)];
     $('direction-field').hidden = course?.id !== 'toeic';
@@ -511,6 +527,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     activeMode = unit?.mode || course?.mode || 'quiz';
     $('save-note').textContent='練習の続きは、この端末の同じブラウザに残ります。';
     if(!restoreProgress())begin(false);
+    updateCoverButtons();
   }
   function begin(focus=true) {
     remaining = shuffle(scope);
@@ -584,8 +601,10 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
       const answer = reversed ? item.word : item.meaning;
       word.lang=reversed ? 'ja' : 'en';
       word.textContent=reversed ? item.meaning : item.word;
+      const previouslyCorrect = restoring && answered && !misses.some(x=>x.key===item.key);
       const reuseOptions = restoring && currentOptions.length===4 &&
-        (answered || (currentOptions.includes(answer) && currentOptions.every(s=>choiceShape(s)===choiceShape(answer))));
+        currentOptions.includes(answer) && currentOptions.every(s=>choiceShape(s)===choiceShape(answer));
+      if(previouslyCorrect && lastPick!==answer) lastPick=answer;
       const opts = activeMode==='flashcard' ? [] : reuseOptions ? currentOptions : options(item,reversed);
       currentOptions=opts;
       next.textContent = i===deck.length-1 ? '結果を見る' : '次へ';
@@ -640,7 +659,7 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
           if(b.textContent===answer)b.classList.add('correct');
           else if(b.textContent===lastPick)b.classList.add('incorrect');
         }
-        feedback.textContent=lastPick===answer?'正解！':'不正解。正解は「'+answer+'」です。';
+        feedback.textContent=!misses.some(x=>x.key===deck[i].key)?'正解！':'不正解。正解は「'+answer+'」です。';
       }
       next.hidden=false;
     }
@@ -671,7 +690,15 @@ window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語�
     $('quiz-cover').hidden=false;
     $('quiz-settings').hidden=false;
     $('back-cover').hidden=true;
+    updateCoverButtons();
     $('unit').focus();
+  });
+  $('cover-restart').addEventListener('click',()=>{
+    if(enteredQuiz || !deck.length || $('cover-restart').hidden) return;
+    if(!window.confirm('選んだ範囲を最初からやり直しますか？')) return;
+    begin(false);
+    updateCoverButtons();
+    $('cover-start').focus();
   });
   next.addEventListener('click',()=>{ if(!answered) return; i++;render(true); });
   retry.addEventListener('click',()=>{ if(misses.length) loadRound(misses,true,true); });
