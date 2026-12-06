@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOEIC基礎｜年末の語彙・表現練習</title>
+<style>
+:root {color-scheme:light; color:#182438; background:#f2f5fb; font-family:system-ui,sans-serif; line-height:1.55}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0;font:1rem/1.55 system-ui,sans-serif}
+main {max-width:42rem;margin:auto;padding:clamp(14px,4vw,30px)}
+h1 {font-size:clamp(1.45rem,5vw,2.1rem);margin:0}
+header p {margin:.45rem 0 1.1rem}
+.card {background:white;border:1px solid #cbd6e5;border-radius:1rem;padding:1rem;margin:0 0 1rem}
+label {font-weight:650;display:block}
+select {display:block;width:100%;margin:.35rem 0 .9rem}
+button,select {min-height:46px;font:inherit;border:1px solid #7889a5;border-radius:.55rem;padding:.55rem .8rem;background:white;color:#182438}
+button {cursor:pointer;border-color:#1b4d99;background:#1b4d99;color:white;font-weight:650}
+button.plain,#choices button {background:white;color:#153b76}
+button:disabled {cursor:default}
+:focus-visible {outline:3px solid #9c5600;outline-offset:3px}
+.bar {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem;color:#415678;font-weight:650}
+#word {font-size:clamp(1.4rem,6vw,2rem);overflow-wrap:anywhere}
+#choices {display:grid;gap:.6rem}
+#choices button {text-align:left;overflow-wrap:anywhere}
+#choices .correct {background:#d9f7e1;color:#12512a;border-color:#237740}
+#choices .incorrect {background:#ffe8e8;color:#8d2030;border-color:#a73243}
+#feedback:not(:empty),#status:not(:empty) {font-weight:650}
+#status:empty,#feedback:empty {margin:0}
+.actions {margin-top:1rem;display:flex;flex-wrap:wrap;gap:.55rem}
+
+.audio-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+#audio-status {font-size:.9rem;color:#415678;margin:.45rem 0 0}
+#audio-status:empty {margin:0}
+
+</style>
+
+
+</head>
+<body>
+<main>
+  <header><h1>TOEIC基礎｜年末の語彙・表現練習</h1>
+  <p>問題と選択肢は毎回自動で並び替わります。範囲を選んで繰り返し練習できます。</p></header>
+  <section class="card" aria-label="練習範囲">
+    <select id="course" aria-label="授業" hidden></select>
+    <label for="unit">範囲</label>
+    <select id="unit"></select>
+    <div id="direction-field" hidden>
+      <label for="direction">出題の向き</label>
+      <select id="direction">
+        <option value="en-ja">英語 → 日本語</option>
+        <option value="ja-en">日本語 → 英語</option>
+      </select>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="card" id="practice" aria-label="練習" hidden>
+    <div class="bar"><span id="mode"></span><span id="progress"></span></div>
+    <h2 id="word" lang="en" tabindex="-1"></h2>
+    <div id="pronunciation" hidden aria-label="発音を聞く">
+      <div class="audio-actions">
+        <button type="button" id="speak-gb" class="plain">🔊 イギリス英語（UK）</button>
+        <button type="button" id="speak-us" class="plain">🔊 アメリカ英語（US）</button>
+      </div>
+      <p id="audio-status" role="status"></p>
+    </div>
+    <p id="instruction"></p>
+    <div id="choices"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" id="reveal" hidden>意味を見る</button>
+      <button type="button" id="next" hidden>次へ</button>
+      <button type="button" id="retry" hidden>間違えた問題だけ復習</button>
+      <button type="button" id="more" hidden>次のセットへ</button>
+      <button type="button" id="restart" class="plain" hidden>最初に戻る</button>
+    </div>
+  </section>
+  <noscript><p>練習を始めるにはブラウザの JavaScript を有効にしてください。</p></noscript>
+</main>
+<script>
+window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・表現練習","mode":"quiz","units":[{"id":"unit-1","title":"Unit 1 Daily Life","items":[{"word":"make coffee","meaning":"コーヒーを淹れる"},{"word":"make progress","meaning":"進歩する / 進展する"},{"word":"make the difference","meaning":"決定的な違いを生む"},{"word":"watch television","meaning":"テレビを見る"},{"word":"watch changes","meaning":"変化を観察する"},{"word":"watch for","meaning":"～を警戒する"},{"word":"read a book","meaning":"本を読む"},{"word":"read codes","meaning":"コードを読み取る"},{"word":"read sentiment","meaning":"感情を読み取る"},{"word":"relax on a sofa","meaning":"ソファーでくつろぐ"},{"word":"relax muscles","meaning":"筋肉を緩める"},{"word":"relax regulations","meaning":"規制を緩和する"},{"word":"take a shower","meaning":"シャワーを浴びる"},{"word":"take action","meaning":"行動を起こす"},{"word":"take time","meaning":"時間がかかる"},{"word":"pour a drink","meaning":"飲み物を注ぐ"},{"word":"pour down","meaning":"激しく降る"},{"word":"pour millions","meaning":"大金を投入する"},{"word":"water some plants","meaning":"植物に水をやる"},{"word":"eyes water","meaning":"目が涙ぐむ"},{"word":"water down","meaning":"薄める / 弱める"},{"word":"pick flowers","meaning":"花を摘む"},{"word":"pick candidates","meaning":"候補者を選ぶ"},{"word":"pick apart","meaning":"詳細に分析する"},{"word":"send someone","meaning":"誰かを派遣する"},{"word":"send packets","meaning":"パケットを送信する"},{"word":"send signals","meaning":"信号を送る"},{"word":"register before","meaning":"事前に登録する"},{"word":"register fluctuations","meaning":"変動を記録する"},{"word":"register concerns","meaning":"懸念を表明する"},{"word":"recommend products","meaning":"製品を推奨する"},{"word":"recommend software","meaning":"ソフトウェアを推薦する"},{"word":"recommend expansion","meaning":"拡張を提言する"},{"word":"prevent sickness","meaning":"病気を予防する"},{"word":"prevent breaches","meaning":"侵害を防ぐ"},{"word":"prevent complications","meaning":"合併症を予防する"}]},{"id":"unit-2","title":"Unit 2 Travel","items":[{"word":"check in","meaning":"チェックインする"},{"word":"check equipment","meaning":"機器を点検する"},{"word":"check signs","meaning":"サインをチェックする"},{"word":"attend a meeting","meaning":"会議に出席する"},{"word":"attend training","meaning":"研修に参加する"},{"word":"attend meetings","meaning":"会議に出席する"},{"word":"serve beverages","meaning":"飲み物を提供する"},{"word":"serve aces","meaning":"サーブエースを決める"},{"word":"serve purposes","meaning":"目的を果たす"},{"word":"shorten the travel time","meaning":"移動時間を短縮する"},{"word":"shorten cycles","meaning":"サイクルを短縮する"},{"word":"shorten time","meaning":"時間を短縮する"},{"word":"simplify check in","meaning":"チェックインを簡素化する"},{"word":"simplify entry","meaning":"入力を簡素化する"},{"word":"simplify methods","meaning":"方法を簡素化する"},{"word":"install more terminals","meaning":"ターミナルを設置する"},{"word":"install boards","meaning":"ボードを設置する"},{"word":"install updates","meaning":"アップデートをインストールする"},{"word":"activate your sense of adventure","meaning":"冒険心を活性化する"},{"word":"activate systems","meaning":"システムを起動する"},{"word":"activate accounts","meaning":"アカウントを有効化する"}]},{"id":"unit-3","title":"Unit 3 Eating Out","items":[{"word":"share a meal","meaning":"食事を一緒に食べる"},{"word":"share resources","meaning":"資源を共有する"},{"word":"share belongings","meaning":"所持品を共有する"},{"word":"hold their plates","meaning":"皿を持つ"},{"word":"hold artifacts","meaning":"工芸品を保管する"},{"word":"hold true","meaning":"真実である / 当てはまる"},{"word":"set the table","meaning":"テーブルセッティングをする"},{"word":"set standards","meaning":"基準を設定する"},{"word":"set goals","meaning":"目標を設定する"},{"word":"eat with chopsticks","meaning":"箸を使って食べる"},{"word":"eat through","meaning":"～を食い荒らす"},{"word":"eat into","meaning":"～を侵食する"},{"word":"taste the food","meaning":"食べ物を味見する"},{"word":"taste vintages","meaning":"ワインを試飲する"},{"word":"taste convenience","meaning":"利便性を好む"},{"word":"measure ingredients","meaning":"材料を計る"},{"word":"measure performance","meaning":"パフォーマンスを測定する"},{"word":"assess outcomes","meaning":"成果を評価する"},{"word":"wear aprons","meaning":"エプロンを着る"},{"word":"wear gear","meaning":"ギアを身に着ける"},{"word":"wear out","meaning":"すり減る / 摩耗する"},{"word":"cut vegetables","meaning":"野菜を切る"},{"word":"cut expenses","meaning":"経費を削減する"},{"word":"cut through","meaning":"～を突き抜ける"},{"word":"cancel the lunch reservation","meaning":"ランチの予約をキャンセルする"},{"word":"cancel bookings","meaning":"予約を取り消す"},{"word":"cancel flights","meaning":"フライトをキャンセルする"},{"word":"move to a new location","meaning":"新しい場所に移転する"},{"word":"move to larger homes","meaning":"より大きな家に引っ越す"},{"word":"move operations","meaning":"事業を移転する"},{"word":"discuss the timeline","meaning":"タイムラインについて話し合う"},{"word":"discuss terms","meaning":"条件を協議する"},{"word":"discuss allocations","meaning":"配分を議論する"},{"word":"take online reservations","meaning":"オンライン予約を受け付ける"},{"word":"take bookings","meaning":"予約を受ける"},{"word":"take phone reservations","meaning":"電話予約を受ける"}]},{"id":"unit-4","title":"Unit 4 Shopping","items":[{"word":"try on clothes","meaning":"服を試着する"},{"word":"try on outfits","meaning":"衣装を試着する"},{"word":"try on equipment","meaning":"装備を試す"},{"word":"check out a garment","meaning":"衣服をチェックする"},{"word":"check out areas","meaning":"エリアを確認する"},{"word":"check out customers","meaning":"客の会計をする"},{"word":"hang up a shirt","meaning":"シャツを掛ける"},{"word":"hang up coats","meaning":"コートを掛ける"},{"word":"hang up work","meaning":"作品を掲示する"},{"word":"carry their purchases","meaning":"購入品を運ぶ"},{"word":"carry equipment","meaning":"機材を運ぶ"},{"word":"carry packages","meaning":"荷物を配達する"},{"word":"shop for clothes","meaning":"服を買い物する"},{"word":"shop for souvenirs","meaning":"お土産を買う"},{"word":"shop for suppliers","meaning":"供給業者を探す"},{"word":"place an order","meaning":"注文する"},{"word":"place large orders","meaning":"大量注文する"},{"word":"place bulk orders","meaning":"まとめ買い注文する"},{"word":"sample the food","meaning":"食べ物をサンプリングする"},{"word":"sample products","meaning":"製品を試す"},{"word":"sample water","meaning":"水質検査する"},{"word":"look at the display","meaning":"ディスプレイを見る"},{"word":"look at toy displays","meaning":"おもちゃの展示を見る"},{"word":"look at data","meaning":"データを分析する"},{"word":"deliver the television","meaning":"テレビを配達する"},{"word":"deliver products","meaning":"製品を配送する"},{"word":"deliver documents","meaning":"書類を届ける"},{"word":"contact another store","meaning":"別の店に問い合わせる"},{"word":"contact suppliers","meaning":"供給業者に連絡する"},{"word":"contact employers","meaning":"雇用主に連絡する"},{"word":"wear dresses","meaning":"ドレスを着る"},{"word":"wear specialized gear","meaning":"専門装備を着用する"},{"word":"wear out materials","meaning":"素材を摩耗させる"}]},{"id":"unit-5","title":"Unit 5 Entertainment","items":[{"word":"amusement park","meaning":"遊園地"},{"word":"auditorium","meaning":"講堂"},{"word":"brochure","meaning":"案内パンフレット"},{"word":"exhibit","meaning":"展示物"},{"word":"fireworks display","meaning":"花火大会"},{"word":"fitting","meaning":"試着"},{"word":"observe","meaning":"観察する"},{"word":"sold out","meaning":"売り切れ"},{"word":"admission","meaning":"入場料"},{"word":"adventurer","meaning":"冒険家"},{"word":"charming","meaning":"魅力的な"},{"word":"interview","meaning":"インタビュー"},{"word":"musical range","meaning":"音域"},{"word":"panoramic view","meaning":"一望できる景色"},{"word":"picturesque","meaning":"絵のように美しい"},{"word":"showcase","meaning":"披露する"},{"word":"be in charge of","meaning":"〜を担当する"},{"word":"take care of","meaning":"〜の世話をする"},{"word":"make it","meaning":"間に合う"},{"word":"in this very …","meaning":"まさにこの〜で"}]},{"id":"unit-6","title":"Unit 6 Housing","items":[{"word":"appliance","meaning":"電化製品"},{"word":"parking garage","meaning":"屋内駐車場"},{"word":"real estate agent","meaning":"不動産仲介業者"},{"word":"refrigerator","meaning":"冷蔵庫"},{"word":"rent","meaning":"家賃"},{"word":"security system","meaning":"防犯設備"},{"word":"tenant","meaning":"借り主"},{"word":"vacant","meaning":"空いている"},{"word":"architecture","meaning":"建築様式"},{"word":"ceiling","meaning":"天井"},{"word":"deposit","meaning":"敷金"},{"word":"energy efficiency","meaning":"エネルギー効率"},{"word":"high-rise condo","meaning":"高層分譲マンション"},{"word":"housing development","meaning":"住宅開発地"},{"word":"mansion","meaning":"大邸宅"},{"word":"utilities","meaning":"電気・ガスなどの公共サービス"},{"word":"be within walking distance","meaning":"歩いて行ける距離にある"},{"word":"come across","meaning":"偶然見つける"},{"word":"gain access to","meaning":"〜を利用できるようになる"},{"word":"come to one’s attention","meaning":"耳に入る"}]},{"id":"unit-7","title":"Unit 7 Office","items":[{"word":"agenda","meaning":"議題一覧"},{"word":"coworker","meaning":"同僚"},{"word":"document","meaning":"文書"},{"word":"drawer","meaning":"引き出し"},{"word":"electricity consumption","meaning":"電力消費量"},{"word":"energy-saving","meaning":"省エネの"},{"word":"office supplies","meaning":"事務用品"},{"word":"overtime","meaning":"残業"},{"word":"approach","meaning":"近づく"},{"word":"confident","meaning":"自信のある"},{"word":"deadline","meaning":"締め切り"},{"word":"disturb","meaning":"邪魔をする"},{"word":"employee","meaning":"従業員"},{"word":"extend","meaning":"延長する"},{"word":"function","meaning":"機能する"},{"word":"procedure","meaning":"手順"},{"word":"show … around","meaning":"〜を案内する"},{"word":"be willing to do","meaning":"進んで〜する"},{"word":"take one’s place","meaning":"人の代わりを務める"},{"word":"go over","meaning":"ひと通り確認する"}]},{"id":"unit-8","title":"Unit 8 Meetings","items":[{"word":"appointment","meaning":"約束した面会"},{"word":"bother","meaning":"わずらわせる"},{"word":"budget","meaning":"予算"},{"word":"clarify","meaning":"明確にする"},{"word":"development","meaning":"進展"},{"word":"handout","meaning":"配布資料"},{"word":"responsibility","meaning":"責任"},{"word":"review","meaning":"見直す"},{"word":"achievement","meaning":"達成したこと"},{"word":"approve","meaning":"承認する"},{"word":"minutes","meaning":"議事録"},{"word":"proposal","meaning":"提案"},{"word":"quarter","meaning":"四半期"},{"word":"status","meaning":"現状"},{"word":"strategy","meaning":"戦略"},{"word":"urgent","meaning":"緊急の"},{"word":"hold one’s questions","meaning":"質問を控えておく"},{"word":"be equipped with","meaning":"〜を備えている"},{"word":"meet a deadline","meaning":"締め切りに間に合わせる"},{"word":"keep … informed","meaning":"〜に情報を伝え続ける"},{"word":"announce","meaning":"発表する"},{"word":"postpone","meaning":"延期する"},{"word":"update","meaning":"最新情報"},{"word":"relocation plan","meaning":"移転計画"},{"word":"deadline","meaning":"締め切り"}]}]}];
+</script>
+<script>
+(() => {
+  'use strict';
+  const ROUND_SIZE = 50;
+  const SPEECH_RATE = 1;
+  const $ = id => document.getElementById(id);
+  const courseSelect = $('course'), unitSelect = $('unit'), practice = $('practice');
+  const choices = $('choices'), feedback = $('feedback'), direction = $('direction');
+  const reveal = $('reveal'), next = $('next'), more = $('more'), retry = $('retry'), restart = $('restart');
+  const pronunciation = $('pronunciation'), audioStatus = $('audio-status');
+  const synth = window.speechSynthesis;
+  const accentNames = {'en-GB':'イギリス英語（UK）','en-US':'アメリカ英語（US）'};
+  let activeClip = null, speech = null, playbackId = 0;
+  if(synth) synth.getVoices();
+  const string = x => typeof x === 'string' && x.trim();
+  const array = x => Array.isArray(x) ? x : [];
+  const clean = items => array(items)
+    .filter(item => item && string(item.word) && string(item.meaning))
+    .map(item => ({word:item.word.trim(), meaning:item.meaning.trim(),
+      choices:array(item.choices).filter(string).map(c=>c.trim()),
+      audio:item.audio && typeof item.audio==='object' ? item.audio : {},
+      spokenWord:string(item.spokenWord) ? item.spokenWord.trim() : item.word.trim()}));
+  const courses = array(window.PRACTICE_DATA).filter(c=>c && string(c.title)).map(c=>({
+    ...c, units:array(c.units).filter(u=>u && string(u.title)).map(u=>({...u, items:clean(u.items)}))
+  })).map(c=>({...c, items:c.units.flatMap(u=>u.items)}));
+  let course, unit, scope = [], remaining = [], deck = [], misses = [], i = 0,
+    correct = 0, quizCount = 0, answered = false, activeMode, round = 0, reviewing = false;
+  function canUseAudio() {
+    return course?.id === 'english-2' || course?.id === 'toeic';
+  }
+  function isReverse() {
+    return course?.id === 'toeic' && direction.value === 'ja-en';
+  }
+  function showPronunciation() {
+    pronunciation.hidden = !(canUseAudio() && deck[i] && (!isReverse() || answered));
+  }
+  function stopAudio() {
+    playbackId++;
+    if(activeClip){ activeClip.pause(); activeClip=null; }
+    if(speech){ speech=null; synth?.cancel(); }
+    audioStatus.textContent='';
+  }
+  function playPronunciation(locale) {
+    const item=deck[i];
+    if(pronunciation.hidden || !item) return;
+    stopAudio();
+    const ticket=playbackId;
+    const say = () => {
+      if(ticket !== playbackId) return;
+      const voice=synth?.getVoices().find(v=>v.lang?.replaceAll('_','-').toLowerCase()===locale.toLowerCase());
+      if(!voice || !window.SpeechSynthesisUtterance) {
+        audioStatus.textContent=`${accentNames[locale]}の音声をこの端末で再生できません。`;
+        return;
+      }
+      try {
+        const utterance = new window.SpeechSynthesisUtterance(item.spokenWord);
+        utterance.lang=locale; utterance.voice=voice;
+        utterance.rate=SPEECH_RATE; utterance.pitch=1;
+        speech=utterance;
+        utterance.onend=()=>{ if(ticket===playbackId) speech=null; };
+        utterance.onerror=()=>{
+          if(ticket!==playbackId) return;
+          speech=null;
+          audioStatus.textContent=`${accentNames[locale]}を再生できませんでした。もう一度お試しください。`;
+        };
+        synth.speak(utterance);
+      } catch {
+        audioStatus.textContent=`${accentNames[locale]}を再生できませんでした。`;
+      }
+    };
+    const clipPath=item.audio[locale];
+    if(string(clipPath) && window.Audio) {
+      try {
+        const clip=new window.Audio(clipPath);
+        clip.playbackRate=SPEECH_RATE;
+        activeClip=clip;
+        const fallback=()=>{if(ticket!==playbackId || activeClip!==clip) return;activeClip=null; say();};
+        clip.onerror=fallback;
+        clip.onended=()=>{ if(ticket===playbackId && activeClip===clip) activeClip=null; };
+        Promise.resolve(clip.play()).catch(fallback);
+      } catch {
+        say();
+      }
+    } else {
+      say();
+    }
+  }
+  function fill(select, rows) {
+    select.replaceChildren(...rows.map((r,j)=>new Option(r.title, String(j))));
+    select.disabled = !rows.length;
+  }
+  function shuffle(xs) {
+    const list = [...xs];
+    for(let j=list.length-1;j>0;j--){
+      const k=Math.floor(Math.random()*(j+1));
+      [list[j],list[k]]=[list[k],list[j]];
+    }
+    return list;
+  }
+  function options(item, reversed) {
+    const key = reversed ? 'word' : 'meaning';
+    const given = reversed ? 'meaning' : 'word';
+    const byForm = x => x.trim().toLocaleLowerCase();
+    const alternateCorrect = new Set((course?.items ?? [])
+      .filter(x=>byForm(x[given])===byForm(item[given])).map(x=>byForm(x[key])));
+    const uniqueWrong = vals => {
+      const seen = new Set(alternateCorrect);
+      return vals.filter(value=>{
+        const normalized = byForm(value);
+        if(seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+      });
+    };
+    const preferred = uniqueWrong(scope.map(x=>x[key]));
+    const reserve = uniqueWrong((course?.items ?? []).map(x=>x[key]));
+    const pool = uniqueWrong([...(reversed ? [] : item.choices),...shuffle(preferred),...shuffle(reserve)]);
+    return shuffle([item[key],...pool.slice(0,3)]);
+  }
+  function chooseCourse() {
+    course = courses[Number(courseSelect.value)];
+    $('direction-field').hidden = course?.id !== 'toeic';
+    direction.value = 'en-ja';
+    fill(unitSelect, course ? [{title:`全範囲（${course.items.length}項目）`},...course.units.map(u=>({...u,title:`${u.title}（${u.items.length}項目）`}))] : []);
+    if(course) unitSelect.value = '0';
+    chooseUnit();
+  }
+  function chooseUnit() {
+    unit = course?.units[Number(unitSelect.value)-1];
+    scope = unit?.items ?? course?.items ?? [];
+    activeMode = unit?.mode || course?.mode || 'quiz';
+    begin(false);
+  }
+  function begin(focus=true) {
+    remaining = shuffle(scope);
+    round=0;
+    nextRound(focus);
+  }
+  function nextRound(focus=true) {
+    round++;
+    loadRound(remaining.splice(0, ROUND_SIZE), false, focus);
+  }
+  function loadRound(items, review, focus) {
+    deck=shuffle(items);
+    reviewing=review;
+    misses=[];
+    i=0; correct=0; quizCount=0;
+    practice.hidden = !deck.length;
+    const suffix = unit ? `／選んだ範囲 ${scope.length}項目` : '';
+    $('status').textContent = deck.length
+      ? `授業の全範囲 ${course.items.length}項目${suffix}。1セット最大${ROUND_SIZE}項目。`
+      : course ? 'この範囲の練習は準備中です。' : '選べる練習はまだありません。';
+    if (deck.length) render(focus);
+    else { stopAudio(); showPronunciation(); }
+  }
+  function render(focus) {
+    stopAudio();
+    answered = false;
+    showPronunciation();
+    choices.replaceChildren();
+    feedback.textContent='';
+    reveal.hidden=true;
+    next.hidden=true;
+    more.hidden=true;
+    retry.hidden=true;
+    restart.hidden=true;
+    const word=$('word');
+    const done=i===deck.length;
+    $('mode').textContent = activeMode==='flashcard' ? '単語帳' : '意味を選ぶ';
+    $('progress').textContent = `${reviewing ? '復習' : `セット ${round} / ${Math.ceil(scope.length / ROUND_SIZE)}`}${done ? '' : `　${i+1} / ${deck.length}`}`;
+    if (done) {
+      word.lang='ja';
+      word.textContent='おつかれさま！';
+      const score = activeMode==='flashcard' || quizCount===0 ? `${deck.length}項目の練習が終わりました。` : `${quizCount}問中 ${correct}問正解。`;
+      $('instruction').textContent = score + (remaining.length ? ` この範囲に、まだ出ていない問題が${remaining.length}項目あります。` : ' この範囲を一通り練習しました。');
+      retry.hidden=!misses.length;
+      more.hidden=!remaining.length;
+      restart.hidden=false;
+    } else {
+      const item=deck[i];
+      const reversed = isReverse();
+      const answer = reversed ? item.word : item.meaning;
+      word.lang=reversed ? 'ja' : 'en';
+      word.textContent=reversed ? item.meaning : item.word;
+      const opts = activeMode==='flashcard' ? [] : options(item,reversed);
+      next.textContent = i===deck.length-1 ? '結果を見る' : '次へ';
+      if (opts.length<2) {
+        $('instruction').textContent=reversed ? '英語を思い出してから確かめよう。' : '意味を思い出してから確かめよう。';
+        reveal.textContent=reversed ? '英語を見る' : '意味を見る';
+        reveal.hidden=false;
+        reveal.onclick=()=>{
+          if (answered) return;
+          answered=true;
+          showPronunciation();
+          feedback.textContent=`${reversed ? '英語' : '意味'}：${answer}`;
+          next.hidden=false; next.focus(); reveal.hidden=true;
+        };
+      } else {
+        $('instruction').textContent=reversed ? 'この意味に合う英語を選ぼう。' : 'この語句の意味を選ぼう。';
+        for (const option of opts) {
+          const button=document.createElement('button');
+          button.type='button'; button.lang=reversed ? 'en' : 'ja'; button.textContent=option;
+          button.addEventListener('click',()=>{
+            if (answered) return;
+            answered=true;
+            showPronunciation();
+            const isCorrect=option===answer;
+            quizCount++;
+            if(isCorrect) correct++;
+            else misses.push(item);
+            for (const b of choices.querySelectorAll('button')) {
+              b.disabled=true;
+              if(b.textContent===answer) b.classList.add('correct');
+              else if(b===button) b.classList.add('incorrect');
+            }
+            feedback.textContent=isCorrect ? '正解！' : `不正解。正解は「${answer}」です。`;
+            next.hidden=false; next.focus();
+          });
+          choices.append(button);
+        }
+      }
+    }
+    if(focus) word.focus();
+  }
+  next.addEventListener('click',()=>{ if(!answered) return; i++;render(true); });
+  retry.addEventListener('click',()=>{ if(misses.length) loadRound(misses,true,true); });
+  more.addEventListener('click',()=>{ if(remaining.length) nextRound(); });
+  restart.addEventListener('click',()=>{ begin(false);courseSelect.focus(); });
+  courseSelect.addEventListener('change',chooseCourse);
+  unitSelect.addEventListener('change',chooseUnit);
+  direction.addEventListener('change',()=>begin(false));
+  $('speak-gb').addEventListener('click',()=>playPronunciation('en-GB'));
+  $('speak-us').addEventListener('click',()=>playPronunciation('en-US'));
+  fill(courseSelect,courses);
+  chooseCourse();
+})();
+
+</script>
+</body>
+</html>

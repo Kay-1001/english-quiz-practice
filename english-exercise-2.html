@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英語演習２｜TEST 2 語句練習</title>
+<style>
+:root {color-scheme:light; color:#182438; background:#f2f5fb; font-family:system-ui,sans-serif; line-height:1.55}
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+body {margin:0;font:1rem/1.55 system-ui,sans-serif}
+main {max-width:42rem;margin:auto;padding:clamp(14px,4vw,30px)}
+h1 {font-size:clamp(1.45rem,5vw,2.1rem);margin:0}
+header p {margin:.45rem 0 1.1rem}
+.card {background:white;border:1px solid #cbd6e5;border-radius:1rem;padding:1rem;margin:0 0 1rem}
+label {font-weight:650;display:block}
+select {display:block;width:100%;margin:.35rem 0 .9rem}
+button,select {min-height:46px;font:inherit;border:1px solid #7889a5;border-radius:.55rem;padding:.55rem .8rem;background:white;color:#182438}
+button {cursor:pointer;border-color:#1b4d99;background:#1b4d99;color:white;font-weight:650}
+button.plain,#choices button {background:white;color:#153b76}
+button:disabled {cursor:default}
+:focus-visible {outline:3px solid #9c5600;outline-offset:3px}
+.bar {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem;color:#415678;font-weight:650}
+#word {font-size:clamp(1.4rem,6vw,2rem);overflow-wrap:anywhere}
+#choices {display:grid;gap:.6rem}
+#choices button {text-align:left;overflow-wrap:anywhere}
+#choices .correct {background:#d9f7e1;color:#12512a;border-color:#237740}
+#choices .incorrect {background:#ffe8e8;color:#8d2030;border-color:#a73243}
+#feedback:not(:empty),#status:not(:empty) {font-weight:650}
+#status:empty,#feedback:empty {margin:0}
+.actions {margin-top:1rem;display:flex;flex-wrap:wrap;gap:.55rem}
+
+.audio-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+#audio-status {font-size:.9rem;color:#415678;margin:.45rem 0 0}
+#audio-status:empty {margin:0}
+
+</style>
+
+
+</head>
+<body>
+<main>
+  <header><h1>英語演習２｜TEST 2 語句練習</h1>
+  <p>問題と選択肢は毎回自動で並び替わります。範囲を選んで繰り返し練習できます。</p></header>
+  <section class="card" aria-label="練習範囲">
+    <select id="course" aria-label="授業" hidden></select>
+    <label for="unit">範囲</label>
+    <select id="unit"></select>
+    <div id="direction-field" hidden>
+      <label for="direction">出題の向き</label>
+      <select id="direction">
+        <option value="en-ja">英語 → 日本語</option>
+        <option value="ja-en">日本語 → 英語</option>
+      </select>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="card" id="practice" aria-label="練習" hidden>
+    <div class="bar"><span id="mode"></span><span id="progress"></span></div>
+    <h2 id="word" lang="en" tabindex="-1"></h2>
+    <div id="pronunciation" hidden aria-label="発音を聞く">
+      <div class="audio-actions">
+        <button type="button" id="speak-gb" class="plain">🔊 イギリス英語（UK）</button>
+        <button type="button" id="speak-us" class="plain">🔊 アメリカ英語（US）</button>
+      </div>
+      <p id="audio-status" role="status"></p>
+    </div>
+    <p id="instruction"></p>
+    <div id="choices"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <div class="actions">
+      <button type="button" id="reveal" hidden>意味を見る</button>
+      <button type="button" id="next" hidden>次へ</button>
+      <button type="button" id="retry" hidden>間違えた問題だけ復習</button>
+      <button type="button" id="more" hidden>次のセットへ</button>
+      <button type="button" id="restart" class="plain" hidden>最初に戻る</button>
+    </div>
+  </section>
+  <noscript><p>練習を始めるにはブラウザの JavaScript を有効にしてください。</p></noscript>
+</main>
+<script>
+window.PRACTICE_DATA = [{"id":"english-2","title":"英語演習２｜TEST 2 語句復習","mode":"quiz","units":[{"id":"range-1","title":"Part 1","items":[{"word":"pick up","meaning":"拾い上げる・受け取る・迎えに行く"},{"word":"pay for","meaning":"〜の代金を払う"},{"word":"a pair of jeans","meaning":"ジーンズ1本"},{"word":"search through","meaning":"〜の中をくまなく探す"},{"word":"hold up","meaning":"持ち上げて見せる"},{"word":"an item of clothing","meaning":"衣類1点"},{"word":"hold open","meaning":"開けたままにする"},{"word":"post a sign","meaning":"掲示を出す"},{"word":"reach for","meaning":"〜を取ろうと手を伸ばす"},{"word":"hang up","meaning":"掛ける・電話を切る"},{"word":"look out a window","meaning":"窓の外を見る"},{"word":"be seated across from","meaning":"〜の向かい側に座っている"},{"word":"pass under","meaning":"〜の下を通る"},{"word":"get on a bus","meaning":"バスに乗る"},{"word":"travel along","meaning":"〜に沿って進む"},{"word":"turn into","meaning":"〜へ曲がって入る・〜に変わる"},{"word":"parking garage","meaning":"立体・建物型の駐車場"},{"word":"browse","meaning":"ざっと見る・見て回る"},{"word":"pile","meaning":"積み重ねる・山"},{"word":"take apart","meaning":"分解する"},{"word":"direct A to B","meaning":"AをBへ案内する"},{"word":"checkout counter","meaning":"レジ・精算カウンター"},{"word":"load merchandise into a vehicle","meaning":"商品を車に積み込む"},{"word":"stack crates","meaning":"木箱・コンテナを積み重ねる"},{"word":"inspect","meaning":"点検する・よく調べる"}]},{"id":"range-2","title":"Part 2","items":[{"word":"response","meaning":"返答・対応"},{"word":"front entrance","meaning":"正面入口"},{"word":"registration deadline","meaning":"申込締切"},{"word":"extend a deadline","meaning":"締切を延長する"},{"word":"company picnic","meaning":"会社の親睦ピクニック"},{"word":"interview","meaning":"面接する・面接を受ける・取材する"},{"word":"donation","meaning":"寄付・寄贈品"},{"word":"health initiative","meaning":"健康推進の取り組み"},{"word":"work remotely","meaning":"遠隔・在宅で働く"},{"word":"loading dock","meaning":"搬入口・荷さばき場"},{"word":"crowded","meaning":"混み合った"},{"word":"plain / patterned","meaning":"無地の／模様のある"},{"word":"ceramic floor tile","meaning":"セラミック製の床タイル"},{"word":"interior design plans","meaning":"内装の設計案"},{"word":"supply cabinet","meaning":"備品棚"},{"word":"monthly commuter pass","meaning":"通勤・通学用の月極定期券"},{"word":"painting supplies","meaning":"塗装・絵画の用具"},{"word":"cart","meaning":"台車・カート"},{"word":"hallway","meaning":"廊下"},{"word":"neutral color","meaning":"落ち着いた中間色・無彩色系"},{"word":"author","meaning":"執筆する・著者"},{"word":"book","meaning":"予約する・本"},{"word":"submit a topic","meaning":"題目を提出する"},{"word":"get a projector to work","meaning":"プロジェクターを動作させる"},{"word":"retirement celebration","meaning":"退職祝い"},{"word":"off-site trade show","meaning":"社外会場での見本市"},{"word":"pick up a security badge","meaning":"入館証・身分証を受け取る"},{"word":"front desk","meaning":"受付・フロント"},{"word":"get together","meaning":"集まる"},{"word":"back-to-back interviews","meaning":"立て続けの面接"},{"word":"revise a report","meaning":"報告書を修正する"},{"word":"be responsible for doing","meaning":"〜する責任・担当がある"},{"word":"work assignment","meaning":"割り当てられた仕事"},{"word":"job fair","meaning":"就職説明会・合同企業説明会"},{"word":"put away","meaning":"片付ける・しまう"},{"word":"sales contract","meaning":"売買契約"},{"word":"translation agency","meaning":"翻訳会社・翻訳業者"},{"word":"construction permit","meaning":"建設許可"},{"word":"paperwork","meaning":"書類仕事・手続書類"},{"word":"well ahead of schedule","meaning":"予定よりかなり早く"},{"word":"efficient","meaning":"効率が良い"},{"word":"re-record","meaning":"録音し直す"},{"word":"TV commercial","meaning":"テレビCM"},{"word":"refreshments","meaning":"軽食・飲み物"},{"word":"over budget","meaning":"予算を超えて"},{"word":"turn down the volume","meaning":"音量を下げる"},{"word":"fund-raiser","meaning":"資金集めの催し・人"},{"word":"security guard","meaning":"警備員"}]},{"id":"range-3","title":"Part 3","items":[{"word":"loyalty program","meaning":"会員向け特典制度"},{"word":"limited-time sales promotion","meaning":"期間限定の販促"},{"word":"access to","meaning":"〜へのアクセス・利用権"},{"word":"look into","meaning":"〜を調べる"},{"word":"building inspector","meaning":"建物の検査員"},{"word":"maintenance worker","meaning":"保守作業員"},{"word":"supplier","meaning":"供給業者・取引先"},{"word":"home delivery","meaning":"宅配"},{"word":"expedited shipping","meaning":"速達配送"},{"word":"parking pass","meaning":"駐車許可証"},{"word":"apply for a job","meaning":"求人に応募する"},{"word":"send out an e-mail","meaning":"メールを送信・一斉送信する"},{"word":"schedule / reschedule an appointment","meaning":"予約する／予約日時を変更する"},{"word":"notify patients","meaning":"患者に通知する"},{"word":"patient portal","meaning":"患者用ポータル"},{"word":"apologize for the inconvenience","meaning":"ご不便をおわびする"},{"word":"write a prescription","meaning":"処方箋を書く"},{"word":"respond to online reviews","meaning":"ネット上の口コミに返信する"},{"word":"business hours","meaning":"営業時間"},{"word":"office policies","meaning":"職場の方針・規則"},{"word":"colleague","meaning":"同僚"},{"word":"cut tile","meaning":"タイルを切る"},{"word":"fix a plumbing leak","meaning":"配管の漏れを直す"},{"word":"replace door locks","meaning":"ドアの鍵を交換する"},{"word":"storage area","meaning":"保管場所"},{"word":"hardware shop","meaning":"工具・金物店"},{"word":"reimbursement form","meaning":"経費精算書"},{"word":"car rental rate","meaning":"レンタカー料金"},{"word":"company policy","meaning":"会社の方針・規則"},{"word":"standard rate","meaning":"標準料金・規定単価"},{"word":"as an example","meaning":"例として"},{"word":"store discount","meaning":"店舗での割引"},{"word":"order ingredients","meaning":"材料を注文する"},{"word":"update patient files","meaning":"患者の記録を更新する"},{"word":"contact a pharmacy","meaning":"薬局に連絡する"},{"word":"submit an order form","meaning":"注文書を提出する"},{"word":"advanced skills","meaning":"上級技能"},{"word":"client’s address","meaning":"取引先・顧客の住所"},{"word":"departure board","meaning":"出発案内板"},{"word":"board at a gate","meaning":"搭乗口から乗る"},{"word":"priority boarding","meaning":"優先搭乗"},{"word":"boarding pass","meaning":"搭乗券"},{"word":"additional fee","meaning":"追加料金"},{"word":"indicate","meaning":"示す・記載する"},{"word":"look up an account","meaning":"アカウント情報を検索する"},{"word":"misplace a bag","meaning":"かばんを置き忘れる"},{"word":"connection","meaning":"乗り継ぎ便・接続"},{"word":"call for assistance","meaning":"助けを求める"},{"word":"replacement items","meaning":"代替品・交換品"},{"word":"office renovation","meaning":"オフィス改装"},{"word":"drop off","meaning":"届ける・置いていく"},{"word":"office layout / floor plan","meaning":"オフィスの配置／平面図"},{"word":"collaborate on","meaning":"〜で共同作業する"},{"word":"close off","meaning":"区切る・閉鎖する"},{"word":"gather opinions","meaning":"意見を集める"},{"word":"hire a consultant","meaning":"コンサルタントを雇う"},{"word":"approve a design","meaning":"設計・案を承認する"},{"word":"share feedback","meaning":"意見・感想を伝える"},{"word":"broken link","meaning":"リンク切れ"},{"word":"in stock","meaning":"在庫がある"},{"word":"show up as available","meaning":"利用可・在庫ありと表示される"},{"word":"garden supply store","meaning":"園芸用品店"},{"word":"topsoil / grass seed / mulch","meaning":"表土／芝の種／根覆い材"},{"word":"botanical garden","meaning":"植物園"},{"word":"property manager","meaning":"物件管理者"},{"word":"a great fit for","meaning":"〜にぴったりの人・もの"},{"word":"draw up a renewal lease","meaning":"更新用の賃貸契約書を作成する"},{"word":"resident","meaning":"居住者"},{"word":"front-office staff","meaning":"窓口・受付の職員"},{"word":"maintenance crew","meaning":"保守・整備班"},{"word":"tour an apartment building","meaning":"集合住宅を見学する"},{"word":"travel agent","meaning":"旅行代理店の担当者"},{"word":"airline employee","meaning":"航空会社の従業員"},{"word":"upcoming meeting","meaning":"近く予定されている会議"},{"word":"upload a program","meaning":"プログラムをアップロードする"},{"word":"request a salary increase","meaning":"昇給を申し出る"},{"word":"display inventory","meaning":"在庫を表示する"},{"word":"equipment manufacturer","meaning":"機器メーカー"},{"word":"potential employee","meaning":"従業員候補"},{"word":"reproduce a script","meaning":"脚本を複製する"},{"word":"author’s permission","meaning":"著者の許可"},{"word":"spiral binding","meaning":"リング式・らせん式製本"},{"word":"staples","meaning":"ホチキスの針"},{"word":"at no extra charge","meaning":"追加料金なしで"},{"word":"make use of a coupon","meaning":"クーポンを利用する"},{"word":"address a concern","meaning":"懸念に対応する"},{"word":"return someone’s call","meaning":"折り返し電話する"},{"word":"follow up on a request","meaning":"依頼の件で追って連絡・確認する"},{"word":"reserve an outdoor patio","meaning":"屋外テラス席を予約する"},{"word":"undergo repairs","meaning":"修理を受ける"},{"word":"private dining room","meaning":"個室の食事スペース"},{"word":"be willing to do","meaning":"〜してもよいと思う"},{"word":"caterer","meaning":"ケータリング業者"},{"word":"certified copy","meaning":"証明付きの写し"},{"word":"birth certificate","meaning":"出生証明書"},{"word":"academic transcript","meaning":"成績証明書"},{"word":"sheet protector","meaning":"書類用透明カバー"},{"word":"business day","meaning":"営業日"},{"word":"call ahead","meaning":"事前に電話する"},{"word":"records office","meaning":"記録・証明書を扱う事務窓口"},{"word":"standard shipping","meaning":"通常配送"},{"word":"electronic copy","meaning":"電子データの写し"},{"word":"submit a payment","meaning":"支払いを行う"},{"word":"promote one’s work","meaning":"自分の作品や仕事を宣伝する"},{"word":"make a comparison","meaning":"比較する"},{"word":"request a review","meaning":"レビュー・評価を依頼する"},{"word":"meal option","meaning":"食事の選択肢"},{"word":"booked already","meaning":"すでに予約済み"},{"word":"confirm an address","meaning":"住所を確認する"},{"word":"advertising spending","meaning":"広告支出"},{"word":"beverage manufacturer","meaning":"飲料メーカー"},{"word":"athletic clothing","meaning":"スポーツ衣料"},{"word":"advertising money / ad dollars","meaning":"広告に使う資金"},{"word":"potential customer","meaning":"見込み客"},{"word":"brainstorm","meaning":"案を出し合う"},{"word":"effective commercial","meaning":"効果的なCM"},{"word":"organize a team meeting","meaning":"チーム会議を設定する"},{"word":"check-in / checkout","meaning":"受付・到着手続／退出・精算手続"},{"word":"keynote speech","meaning":"基調講演"},{"word":"layover","meaning":"乗り継ぎの待ち時間"},{"word":"arrive a day early","meaning":"1日早く着く"},{"word":"just in case","meaning":"念のため・万が一に備えて"},{"word":"shipping label","meaning":"配送ラベル"},{"word":"hotel voucher","meaning":"ホテルの利用券"},{"word":"tourist brochure","meaning":"観光パンフレット"},{"word":"publishing company","meaning":"出版社"},{"word":"farmers market","meaning":"農産物の直売市場"},{"word":"revised shipping label","meaning":"修正済みの配送ラベル"}]},{"id":"range-4","title":"Part 4","items":[{"word":"report live from","meaning":"〜から生中継で伝える"},{"word":"exhibit","meaning":"展示・展示品／展示する"},{"word":"be in high demand","meaning":"需要が高い"},{"word":"patron","meaning":"利用客・常連客・支援者"},{"word":"simulated","meaning":"模擬の・シミュレーションされた"},{"word":"liftoff","meaning":"ロケットの打ち上げ・離昇"},{"word":"outer space","meaning":"宇宙空間"},{"word":"interactive game","meaning":"対話・参加型のゲーム"},{"word":"be elected mayor","meaning":"市長に選出される"},{"word":"health and wellness","meaning":"健康と心身の健やかさ"},{"word":"be familiar with","meaning":"〜をよく知っている"},{"word":"win multiple awards","meaning":"複数の賞を受賞する"},{"word":"reassure","meaning":"安心させる"},{"word":"community center","meaning":"地域の交流施設"},{"word":"power tools","meaning":"電動工具"},{"word":"mattress","meaning":"マットレス"},{"word":"shop around","meaning":"比較して回る"},{"word":"distinguish A from B","meaning":"AとBを区別する"},{"word":"locally owned","meaning":"地元資本の・地元の人が経営する"},{"word":"be in business","meaning":"営業している"},{"word":"take advantage of","meaning":"〜を活用する"},{"word":"sign up for a newsletter","meaning":"ニュースレターを購読登録する"},{"word":"facilitate a session","meaning":"セッションの進行を務める"},{"word":"database software","meaning":"データベース用ソフト"},{"word":"keep accurate records","meaning":"正確な記録を保つ"},{"word":"log in to","meaning":"〜にログインする"},{"word":"automatically generated password","meaning":"自動生成されたパスワード"},{"word":"adhere to requirements","meaning":"要件を守る"},{"word":"revise a checklist","meaning":"チェックリストを改訂する"},{"word":"instructional video","meaning":"手順解説・教材動画"},{"word":"register for the next course","meaning":"次の講座に登録する"},{"word":"sports stadium","meaning":"スポーツ競技場"},{"word":"amusement park","meaning":"遊園地"},{"word":"personalized tour","meaning":"個人に合わせたツアー"},{"word":"live performance","meaning":"生の公演・実演"},{"word":"request confirmation","meaning":"確認を求める"},{"word":"special promotion","meaning":"特別販促・キャンペーン"},{"word":"analyze customer comments","meaning":"顧客の意見を分析する"},{"word":"read a manual","meaning":"説明書を読む"},{"word":"be in the market for","meaning":"〜の購入を検討中である"},{"word":"auto dealership","meaning":"自動車販売店"},{"word":"look no further than","meaning":"〜こそお探しのものだ"},{"word":"be suited to one’s needs","meaning":"ニーズに適している"},{"word":"be entered to win","meaning":"抽選の対象になる"},{"word":"home appliance","meaning":"家庭用電化製品"},{"word":"positive review","meaning":"好意的な評価・口コミ"},{"word":"correct a misconception","meaning":"誤解を正す"},{"word":"encourage participation","meaning":"参加を促す"},{"word":"reject a criticism","meaning":"批判を退ける"},{"word":"take place","meaning":"行われる"},{"word":"audition","meaning":"出演者選考・オーディション"},{"word":"musical act","meaning":"音楽の出演者・出し物"},{"word":"set up a performance area","meaning":"公演スペースを設営する"},{"word":"city hall","meaning":"市役所"},{"word":"focus group","meaning":"意見を聞く少人数の調査グループ"},{"word":"product development team","meaning":"商品開発チーム"},{"word":"fill out a card","meaning":"カードに記入する"},{"word":"scent / fragrance / aroma","meaning":"香り"},{"word":"natural ingredients","meaning":"天然原料"},{"word":"competitive prices","meaning":"競争力のある価格"},{"word":"colorful packaging","meaning":"色鮮やかな包装"},{"word":"review a budget","meaning":"予算を見直す"},{"word":"delivery route","meaning":"配達ルート"},{"word":"take a detour","meaning":"迂回する"},{"word":"behind schedule","meaning":"予定より遅れて"},{"word":"payment processing","meaning":"決済処理"},{"word":"billing error","meaning":"請求の誤り"},{"word":"drawer handle","meaning":"引き出しの取っ手"},{"word":"automobile","meaning":"自動車"},{"word":"groceries","meaning":"食料品・日常の買い物品"},{"word":"free delivery","meaning":"無料配送"},{"word":"sports arena","meaning":"屋内などのスポーツ競技施設"},{"word":"sell refreshments","meaning":"軽食や飲み物を販売する"},{"word":"perfume","meaning":"香水"},{"word":"soft drink","meaning":"清涼飲料"},{"word":"architecture firm","meaning":"建築設計事務所"},{"word":"car rental agency","meaning":"レンタカー会社"},{"word":"updated directions","meaning":"更新された道順"},{"word":"self-guided","meaning":"ガイドなしで自分で回る"},{"word":"trail","meaning":"小道・遊歩道"},{"word":"ruins","meaning":"遺跡・廃墟"},{"word":"rugged terrain","meaning":"起伏が激しく険しい地形"},{"word":"well maintained","meaning":"よく手入れされている"},{"word":"drinking fountain","meaning":"水飲み場"},{"word":"post pictures to social media","meaning":"SNSに写真を投稿する"},{"word":"editorial department","meaning":"編集部"},{"word":"publishing delay","meaning":"出版・発行の遅れ"},{"word":"philanthropic efforts","meaning":"慈善活動への取り組み"},{"word":"run into difficulties","meaning":"困難にぶつかる"},{"word":"change one’s availability","meaning":"都合のよい時間帯を変更する"},{"word":"last minute","meaning":"直前に"},{"word":"photo shoot","meaning":"写真撮影"},{"word":"book signing","meaning":"著者のサイン会"},{"word":"reserve article","meaning":"予備の記事"},{"word":"shift to","meaning":"〜に切り替える・移行する"},{"word":"submitted article","meaning":"提出された記事"},{"word":"assist with finding","meaning":"探すのを手伝う"},{"word":"experienced hiker","meaning":"経験豊富なハイカー"},{"word":"download an area map","meaning":"地域の地図をダウンロードする"},{"word":"sign up for a lecture","meaning":"講演・講義に申し込む"},{"word":"staff meeting","meaning":"職員会議"}]},{"id":"range-5","title":"Part 5","items":[{"word":"be committed to doing","meaning":"〜することに力を注ぐ"},{"word":"exceed expectations","meaning":"期待を上回る"},{"word":"this quarter","meaning":"今四半期"},{"word":"be hired to do","meaning":"〜するために採用される"},{"word":"develop a business strategy","meaning":"事業戦略を立てる"},{"word":"be relocated to","meaning":"〜へ異動・移転になる"},{"word":"branch","meaning":"支店・支部"},{"word":"annual budget","meaning":"年間予算"},{"word":"finalize","meaning":"最終確定する"},{"word":"be distributed to","meaning":"〜に配られる"},{"word":"department","meaning":"部署・部門"},{"word":"outstanding balance","meaning":"未払い残高"},{"word":"payable to","meaning":"〜に支払うべき"},{"word":"participate in a training session","meaning":"研修に参加する"},{"word":"sign-up bonus","meaning":"新規登録特典"},{"word":"be pleased to announce","meaning":"喜んでお知らせする"},{"word":"recently","meaning":"最近・この間"},{"word":"deeply","meaning":"深く・強く"},{"word":"strongly","meaning":"強く"},{"word":"lately","meaning":"最近、このところ"},{"word":"before","meaning":"〜より前に"},{"word":"until","meaning":"〜までずっと"},{"word":"almost","meaning":"ほとんど・もう少しで"},{"word":"when doing","meaning":"〜するとき"},{"word":"further","meaning":"さらに・追加の"},{"word":"account","meaning":"口座・取引先・説明"},{"word":"accounting","meaning":"会計・経理"},{"word":"be held","meaning":"開催される"},{"word":"every / several","meaning":"どの〜も／いくつかの"},{"word":"brightly","meaning":"明るく"},{"word":"nor","meaning":"〜もまたない"},{"word":"predict marketing trends","meaning":"市場動向を予測する"},{"word":"data mining","meaning":"データマイニング"},{"word":"install software","meaning":"ソフトをインストールする"},{"word":"represent the company","meaning":"会社を代表する"},{"word":"performer","meaning":"出演者・演者"},{"word":"attendee","meaning":"参加者・出席者"},{"word":"subscription","meaning":"定期購読・利用契約"},{"word":"renew a subscription","meaning":"契約を更新する"},{"word":"accurate / accurately / accuracy","meaning":"正確な／正確に／正確さ"},{"word":"since","meaning":"〜以来・〜なので"},{"word":"despite","meaning":"〜にもかかわらず"},{"word":"for faster service","meaning":"より迅速な対応をご希望なら"},{"word":"a range of","meaning":"さまざまな・一連の"},{"word":"experienced / experience","meaning":"経験を積んだ／経験"},{"word":"experiential","meaning":"体験に基づく"},{"word":"automatically / accidentally","meaning":"自動で／偶然・誤って"},{"word":"gratefully","meaning":"感謝して"},{"word":"critically","meaning":"重大に・批判的に"},{"word":"instead of / rather","meaning":"〜の代わりに／むしろ・かなり"},{"word":"according to","meaning":"〜によると・〜に従って"},{"word":"within","meaning":"〜以内に・〜の範囲内で"},{"word":"recommend doing","meaning":"〜するよう勧める"},{"word":"recommendation","meaning":"推薦・推奨"},{"word":"be eligible for","meaning":"〜の資格・対象である"},{"word":"be available for","meaning":"〜に対応できる・利用できる"},{"word":"be comparable to","meaning":"〜と同程度である"},{"word":"permissible","meaning":"許容される"},{"word":"initiate / initiative / initial","meaning":"開始する／取り組み／最初の"},{"word":"toward / across / beside / throughout","meaning":"〜へ向かって／〜を横切って／〜のそばに／〜全体に"},{"word":"opt for","meaning":"〜を選ぶ"},{"word":"salary increase","meaning":"昇給"},{"word":"select produce","meaning":"青果物を選ぶ"},{"word":"replace an air filter","meaning":"エアフィルターを交換する"},{"word":"reimbursement of travel expenses","meaning":"旅費の払い戻し・精算"},{"word":"up to a maximum of","meaning":"最大〜まで"},{"word":"donate to","meaning":"〜に寄付する"},{"word":"chief executive officer","meaning":"最高経営責任者"},{"word":"experiencing","meaning":"経験している・直面している"},{"word":"either","meaning":"どちらか・いずれか"},{"word":"yet","meaning":"まだ・それでも"},{"word":"profits","meaning":"利益"},{"word":"partner with","meaning":"〜と提携・協力する"},{"word":"survey results","meaning":"調査結果"},{"word":"graphs and charts","meaning":"グラフや図表"},{"word":"thrive","meaning":"繁栄する・好調に成長する"},{"word":"competitive market","meaning":"競争の激しい市場"},{"word":"respond swiftly to","meaning":"〜に素早く対応する"},{"word":"funding for research","meaning":"研究向け資金"},{"word":"fiscal year","meaning":"会計年度"},{"word":"provide A with B","meaning":"AにBを提供する"},{"word":"ship by express service","meaning":"速達便で発送する"},{"word":"inventory management","meaning":"在庫管理"},{"word":"enable A to do","meaning":"Aが〜できるようにする"},{"word":"pinpoint the location","meaning":"場所を正確に突き止める"},{"word":"product line","meaning":"製品ライン"},{"word":"development and growth","meaning":"開発と成長"},{"word":"steady / steadily / steadiness","meaning":"着実な／着実に／安定"},{"word":"display","meaning":"表示する・陳列する"},{"word":"notify A of B","meaning":"AにBを通知する"},{"word":"progress","meaning":"進む・進捗"},{"word":"attract","meaning":"引きつける"},{"word":"be equipped to do / with","meaning":"〜する備えがある／〜を備える"},{"word":"as well as","meaning":"〜に加えて・〜だけでなく"},{"word":"meanwhile","meaning":"その間に・一方で"},{"word":"any season","meaning":"どの季節でも"},{"word":"perishable foods","meaning":"傷みやすい食品"},{"word":"be reluctant to do","meaning":"〜する気が進まない"},{"word":"be concerned about","meaning":"〜を懸念している"},{"word":"quickly / quicker / quickest","meaning":"素早く／より速い／最も速い"},{"word":"via / per","meaning":"〜を通じて／〜につき"},{"word":"still","meaning":"まだ・今も"},{"word":"perspective","meaning":"視点・見方"},{"word":"reduction","meaning":"削減・減少"},{"word":"both / few / none","meaning":"両方の／ほとんどない／何もない"},{"word":"sudden","meaning":"突然の"},{"word":"onto / between","meaning":"〜の上へ／〜の間に"},{"word":"careful","meaning":"注意深い"}]},{"id":"range-6","title":"Part 6","items":[{"word":"course enrollment","meaning":"講座への登録・受講申込"},{"word":"at the conclusion of","meaning":"〜の終了時に"},{"word":"inquire about","meaning":"〜について問い合わせる"},{"word":"continuing education","meaning":"継続教育・社会人向け教育"},{"word":"be confident that","meaning":"〜と確信している"},{"word":"valuable / value","meaning":"価値のある／価値・重んじる"},{"word":"registration fee","meaning":"登録料・参加費"},{"word":"nonmember","meaning":"非会員"},{"word":"receive a discount","meaning":"割引を受ける"},{"word":"be interested in doing","meaning":"〜することに関心がある"},{"word":"hear from","meaning":"〜から連絡をもらう"},{"word":"assist with","meaning":"〜を手伝う"},{"word":"sign up through","meaning":"〜を通じて申し込む"},{"word":"online portal","meaning":"オンライン窓口"},{"word":"currently full","meaning":"現在満員・定員に達している"},{"word":"be awarded","meaning":"授与される"},{"word":"work for","meaning":"〜に勤める"},{"word":"bank with","meaning":"〜と銀行取引をする"},{"word":"take off","meaning":"急に普及する・離陸する"},{"word":"rising concerns about","meaning":"〜について高まる懸念"},{"word":"fuel","meaning":"燃料"},{"word":"car maintenance","meaning":"車の維持・整備"},{"word":"alternative ways to do","meaning":"〜する別の方法"},{"word":"get around","meaning":"移動する"},{"word":"increase in popularity","meaning":"人気が高まる"},{"word":"popular / popularly / popularized","meaning":"人気のある／一般に／普及させた"},{"word":"competitor","meaning":"競合相手"},{"word":"show no signs of","meaning":"〜の兆しがない"},{"word":"be in demand","meaning":"需要がある"},{"word":"across all age groups","meaning":"全年齢層にわたって"},{"word":"contrary to","meaning":"〜に反して"},{"word":"common misconception","meaning":"よくある誤解"},{"word":"keep A healthy and fit","meaning":"Aを健康で元気に保つ"},{"word":"charging station","meaning":"充電ステーション"},{"word":"moreover / nevertheless","meaning":"さらに／それにもかかわらず"},{"word":"in particular / on the other hand","meaning":"特に／一方で"},{"word":"prefer","meaning":"〜を好む"},{"word":"crave","meaning":"〜を無性に欲する"},{"word":"just-picked","meaning":"採れたての"},{"word":"ripe / ripest / ripen","meaning":"熟した／最も熟した／熟す・熟させる"},{"word":"the bounty of","meaning":"〜の豊かな恵み・収穫"},{"word":"bring A straight to B","meaning":"AをBへ直に届ける"},{"word":"depending on","meaning":"〜次第で・〜に応じて"},{"word":"household size","meaning":"世帯人数"},{"word":"a mix of","meaning":"〜を取り混ぜたもの"},{"word":"seasonal fruits and vegetables","meaning":"旬の果物と野菜"},{"word":"weekly / bi-weekly","meaning":"毎週の／隔週の〈この文脈〉"},{"word":"guarantee","meaning":"保証する"},{"word":"of the highest quality","meaning":"最高品質の"},{"word":"for example / above all / similarly","meaning":"例えば／何よりも／同様に"},{"word":"be popular with","meaning":"〜に人気がある"},{"word":"however","meaning":"しかしながら"},{"word":"workshop participant","meaning":"講習会の参加者"},{"word":"look forward to doing","meaning":"〜することを楽しみにする"},{"word":"proceed directly to","meaning":"〜へまっすぐ進む"},{"word":"brief presentation","meaning":"短い説明・発表"},{"word":"presenter / presentation","meaning":"発表者／発表"},{"word":"split into small groups","meaning":"少人数のグループに分かれる"},{"word":"focus on","meaning":"〜に集中する"},{"word":"improvisation exercise","meaning":"即興練習"},{"word":"auditorium","meaning":"講堂・観客席のあるホール"},{"word":"host a class","meaning":"講座を開催する"},{"word":"footwear","meaning":"履物"},{"word":"protective clothing","meaning":"保護衣・防護服"},{"word":"move about freely","meaning":"自由に動き回る"},{"word":"be prepared to do","meaning":"〜する準備がある"},{"word":"proceed / proceeding / proceeded","meaning":"進む／進行中・進むこと／進んだ"}]},{"id":"range-7","title":"Part 7","items":[{"word":"invoice","meaning":"請求書"},{"word":"purchasing manager","meaning":"購買責任者"},{"word":"quantity","meaning":"数量"},{"word":"unit price / total price","meaning":"単価／合計価格"},{"word":"subtotal","meaning":"小計"},{"word":"delivery and assembly","meaning":"配送と組み立て"},{"word":"adjustable-height","meaning":"高さ調整可能な"},{"word":"bookshelf / bookcase","meaning":"本棚／書棚"},{"word":"paid in full","meaning":"全額支払い済み"},{"word":"cheque","meaning":"小切手"},{"word":"furniture","meaning":"家具"},{"word":"stationery","meaning":"文房具"},{"word":"at a discounted price","meaning":"割引価格で"},{"word":"pay by credit card","meaning":"クレジットカードで払う"}]},{"id":"range-8","title":"Part 3・5 共通","items":[{"word":"be due","meaning":"期限が来る"}]},{"id":"range-9","title":"ガイド","items":[{"word":"statement","meaning":"陳述・発言"},{"word":"approximately","meaning":"約・およそ"},{"word":"separate answer sheet","meaning":"別紙の解答用紙"}]}]}];
+</script>
+<script>
+(() => {
+  'use strict';
+  const ROUND_SIZE = 50;
+  const SPEECH_RATE = 1;
+  const $ = id => document.getElementById(id);
+  const courseSelect = $('course'), unitSelect = $('unit'), practice = $('practice');
+  const choices = $('choices'), feedback = $('feedback'), direction = $('direction');
+  const reveal = $('reveal'), next = $('next'), more = $('more'), retry = $('retry'), restart = $('restart');
+  const pronunciation = $('pronunciation'), audioStatus = $('audio-status');
+  const synth = window.speechSynthesis;
+  const accentNames = {'en-GB':'イギリス英語（UK）','en-US':'アメリカ英語（US）'};
+  let activeClip = null, speech = null, playbackId = 0;
+  if(synth) synth.getVoices();
+  const string = x => typeof x === 'string' && x.trim();
+  const array = x => Array.isArray(x) ? x : [];
+  const clean = items => array(items)
+    .filter(item => item && string(item.word) && string(item.meaning))
+    .map(item => ({word:item.word.trim(), meaning:item.meaning.trim(),
+      choices:array(item.choices).filter(string).map(c=>c.trim()),
+      audio:item.audio && typeof item.audio==='object' ? item.audio : {},
+      spokenWord:string(item.spokenWord) ? item.spokenWord.trim() : item.word.trim()}));
+  const courses = array(window.PRACTICE_DATA).filter(c=>c && string(c.title)).map(c=>({
+    ...c, units:array(c.units).filter(u=>u && string(u.title)).map(u=>({...u, items:clean(u.items)}))
+  })).map(c=>({...c, items:c.units.flatMap(u=>u.items)}));
+  let course, unit, scope = [], remaining = [], deck = [], misses = [], i = 0,
+    correct = 0, quizCount = 0, answered = false, activeMode, round = 0, reviewing = false;
+  function canUseAudio() {
+    return course?.id === 'english-2' || course?.id === 'toeic';
+  }
+  function isReverse() {
+    return course?.id === 'toeic' && direction.value === 'ja-en';
+  }
+  function showPronunciation() {
+    pronunciation.hidden = !(canUseAudio() && deck[i] && (!isReverse() || answered));
+  }
+  function stopAudio() {
+    playbackId++;
+    if(activeClip){ activeClip.pause(); activeClip=null; }
+    if(speech){ speech=null; synth?.cancel(); }
+    audioStatus.textContent='';
+  }
+  function playPronunciation(locale) {
+    const item=deck[i];
+    if(pronunciation.hidden || !item) return;
+    stopAudio();
+    const ticket=playbackId;
+    const say = () => {
+      if(ticket !== playbackId) return;
+      const voice=synth?.getVoices().find(v=>v.lang?.replaceAll('_','-').toLowerCase()===locale.toLowerCase());
+      if(!voice || !window.SpeechSynthesisUtterance) {
+        audioStatus.textContent=`${accentNames[locale]}の音声をこの端末で再生できません。`;
+        return;
+      }
+      try {
+        const utterance = new window.SpeechSynthesisUtterance(item.spokenWord);
+        utterance.lang=locale; utterance.voice=voice;
+        utterance.rate=SPEECH_RATE; utterance.pitch=1;
+        speech=utterance;
+        utterance.onend=()=>{ if(ticket===playbackId) speech=null; };
+        utterance.onerror=()=>{
+          if(ticket!==playbackId) return;
+          speech=null;
+          audioStatus.textContent=`${accentNames[locale]}を再生できませんでした。もう一度お試しください。`;
+        };
+        synth.speak(utterance);
+      } catch {
+        audioStatus.textContent=`${accentNames[locale]}を再生できませんでした。`;
+      }
+    };
+    const clipPath=item.audio[locale];
+    if(string(clipPath) && window.Audio) {
+      try {
+        const clip=new window.Audio(clipPath);
+        clip.playbackRate=SPEECH_RATE;
+        activeClip=clip;
+        const fallback=()=>{if(ticket!==playbackId || activeClip!==clip) return;activeClip=null; say();};
+        clip.onerror=fallback;
+        clip.onended=()=>{ if(ticket===playbackId && activeClip===clip) activeClip=null; };
+        Promise.resolve(clip.play()).catch(fallback);
+      } catch {
+        say();
+      }
+    } else {
+      say();
+    }
+  }
+  function fill(select, rows) {
+    select.replaceChildren(...rows.map((r,j)=>new Option(r.title, String(j))));
+    select.disabled = !rows.length;
+  }
+  function shuffle(xs) {
+    const list = [...xs];
+    for(let j=list.length-1;j>0;j--){
+      const k=Math.floor(Math.random()*(j+1));
+      [list[j],list[k]]=[list[k],list[j]];
+    }
+    return list;
+  }
+  function options(item, reversed) {
+    const key = reversed ? 'word' : 'meaning';
+    const given = reversed ? 'meaning' : 'word';
+    const byForm = x => x.trim().toLocaleLowerCase();
+    const alternateCorrect = new Set((course?.items ?? [])
+      .filter(x=>byForm(x[given])===byForm(item[given])).map(x=>byForm(x[key])));
+    const uniqueWrong = vals => {
+      const seen = new Set(alternateCorrect);
+      return vals.filter(value=>{
+        const normalized = byForm(value);
+        if(seen.has(normalized)) return false;
+        seen.add(normalized);
+        return true;
+      });
+    };
+    const preferred = uniqueWrong(scope.map(x=>x[key]));
+    const reserve = uniqueWrong((course?.items ?? []).map(x=>x[key]));
+    const pool = uniqueWrong([...(reversed ? [] : item.choices),...shuffle(preferred),...shuffle(reserve)]);
+    return shuffle([item[key],...pool.slice(0,3)]);
+  }
+  function chooseCourse() {
+    course = courses[Number(courseSelect.value)];
+    $('direction-field').hidden = course?.id !== 'toeic';
+    direction.value = 'en-ja';
+    fill(unitSelect, course ? [{title:`全範囲（${course.items.length}項目）`},...course.units.map(u=>({...u,title:`${u.title}（${u.items.length}項目）`}))] : []);
+    if(course) unitSelect.value = '0';
+    chooseUnit();
+  }
+  function chooseUnit() {
+    unit = course?.units[Number(unitSelect.value)-1];
+    scope = unit?.items ?? course?.items ?? [];
+    activeMode = unit?.mode || course?.mode || 'quiz';
+    begin(false);
+  }
+  function begin(focus=true) {
+    remaining = shuffle(scope);
+    round=0;
+    nextRound(focus);
+  }
+  function nextRound(focus=true) {
+    round++;
+    loadRound(remaining.splice(0, ROUND_SIZE), false, focus);
+  }
+  function loadRound(items, review, focus) {
+    deck=shuffle(items);
+    reviewing=review;
+    misses=[];
+    i=0; correct=0; quizCount=0;
+    practice.hidden = !deck.length;
+    const suffix = unit ? `／選んだ範囲 ${scope.length}項目` : '';
+    $('status').textContent = deck.length
+      ? `授業の全範囲 ${course.items.length}項目${suffix}。1セット最大${ROUND_SIZE}項目。`
+      : course ? 'この範囲の練習は準備中です。' : '選べる練習はまだありません。';
+    if (deck.length) render(focus);
+    else { stopAudio(); showPronunciation(); }
+  }
+  function render(focus) {
+    stopAudio();
+    answered = false;
+    showPronunciation();
+    choices.replaceChildren();
+    feedback.textContent='';
+    reveal.hidden=true;
+    next.hidden=true;
+    more.hidden=true;
+    retry.hidden=true;
+    restart.hidden=true;
+    const word=$('word');
+    const done=i===deck.length;
+    $('mode').textContent = activeMode==='flashcard' ? '単語帳' : '意味を選ぶ';
+    $('progress').textContent = `${reviewing ? '復習' : `セット ${round} / ${Math.ceil(scope.length / ROUND_SIZE)}`}${done ? '' : `　${i+1} / ${deck.length}`}`;
+    if (done) {
+      word.lang='ja';
+      word.textContent='おつかれさま！';
+      const score = activeMode==='flashcard' || quizCount===0 ? `${deck.length}項目の練習が終わりました。` : `${quizCount}問中 ${correct}問正解。`;
+      $('instruction').textContent = score + (remaining.length ? ` この範囲に、まだ出ていない問題が${remaining.length}項目あります。` : ' この範囲を一通り練習しました。');
+      retry.hidden=!misses.length;
+      more.hidden=!remaining.length;
+      restart.hidden=false;
+    } else {
+      const item=deck[i];
+      const reversed = isReverse();
+      const answer = reversed ? item.word : item.meaning;
+      word.lang=reversed ? 'ja' : 'en';
+      word.textContent=reversed ? item.meaning : item.word;
+      const opts = activeMode==='flashcard' ? [] : options(item,reversed);
+      next.textContent = i===deck.length-1 ? '結果を見る' : '次へ';
+      if (opts.length<2) {
+        $('instruction').textContent=reversed ? '英語を思い出してから確かめよう。' : '意味を思い出してから確かめよう。';
+        reveal.textContent=reversed ? '英語を見る' : '意味を見る';
+        reveal.hidden=false;
+        reveal.onclick=()=>{
+          if (answered) return;
+          answered=true;
+          showPronunciation();
+          feedback.textContent=`${reversed ? '英語' : '意味'}：${answer}`;
+          next.hidden=false; next.focus(); reveal.hidden=true;
+        };
+      } else {
+        $('instruction').textContent=reversed ? 'この意味に合う英語を選ぼう。' : 'この語句の意味を選ぼう。';
+        for (const option of opts) {
+          const button=document.createElement('button');
+          button.type='button'; button.lang=reversed ? 'en' : 'ja'; button.textContent=option;
+          button.addEventListener('click',()=>{
+            if (answered) return;
+            answered=true;
+            showPronunciation();
+            const isCorrect=option===answer;
+            quizCount++;
+            if(isCorrect) correct++;
+            else misses.push(item);
+            for (const b of choices.querySelectorAll('button')) {
+              b.disabled=true;
+              if(b.textContent===answer) b.classList.add('correct');
+              else if(b===button) b.classList.add('incorrect');
+            }
+            feedback.textContent=isCorrect ? '正解！' : `不正解。正解は「${answer}」です。`;
+            next.hidden=false; next.focus();
+          });
+          choices.append(button);
+        }
+      }
+    }
+    if(focus) word.focus();
+  }
+  next.addEventListener('click',()=>{ if(!answered) return; i++;render(true); });
+  retry.addEventListener('click',()=>{ if(misses.length) loadRound(misses,true,true); });
+  more.addEventListener('click',()=>{ if(remaining.length) nextRound(); });
+  restart.addEventListener('click',()=>{ begin(false);courseSelect.focus(); });
+  courseSelect.addEventListener('change',chooseCourse);
+  unitSelect.addEventListener('change',chooseUnit);
+  direction.addEventListener('change',()=>begin(false));
+  $('speak-gb').addEventListener('click',()=>playPronunciation('en-GB'));
+  $('speak-us').addEventListener('click',()=>playPronunciation('en-US'));
+  fill(courseSelect,courses);
+  chooseCourse();
+})();
+
+</script>
+</body>
+</html>
