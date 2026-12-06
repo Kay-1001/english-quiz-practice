@@ -164,7 +164,7 @@ button:disabled {cursor:default}
   </section>
   <section class="card" id="quiz-cover" aria-labelledby="cover-title">
     <h2 id="cover-title">練習を始めよう</h2>
-    <p>範囲と出題の向きを選んで「練習を始める」を押してください。日本語→英語では、選択肢を押すと選んだ英語を読み上げます。</p>
+    <p>範囲と出題の向きを選んで「練習を始める」を押してください。日本語→英語では、選択肢を押すと、正解の英語を読み上げます。</p>
     <button type="button" id="cover-start">練習を始める</button>
     <button type="button" id="cover-restart" class="plain" hidden>最初からやり直す</button>
     <button type="button" id="cover-review" class="plain">間違った問題をやり直す</button>
@@ -667,7 +667,7 @@ window.PRACTICE_DATA = [{"id":"toeic","title":"TOEIC基礎｜年末の語彙・�
             }
             updateBuddy();
             playResult(isCorrect);
-            if(reversed && autoAudio.checked) playPronunciation(autoLocale,true,option);
+            if(reversed && autoAudio.checked) playPronunciation(autoLocale,true,answer);
             feedback.textContent=isCorrect ? '正解！' : `不正解。正解は「${answer}」です。`;
             next.hidden=false; next.focus();saveProgress();
           });
